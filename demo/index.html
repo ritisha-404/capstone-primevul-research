@@ -23,7 +23,7 @@
 
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
-body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.6 var(--sans); }
+body { background: var(--bg); color: var(--fg); font: 16px/1.6 var(--sans); }
 h1, h2, h3, p, ul, ol { margin: 0; }
 h1, h2, h3 { font-family: var(--mono); font-weight: 700; line-height: 1.25; text-wrap: balance; }
 h1 { font-size: 28px; }
@@ -73,7 +73,7 @@ details > summary { cursor: pointer; font: 14px var(--mono); }
 .hint { font-size: 14px; color: var(--dim); }
 
 /* home */
-.logo { display: flex; justify-content: flex-start; }
+.logo { display: flex; justify-content: center; }
 .logo canvas { display: block; max-width: 100%; image-rendering: pixelated; }
 .lead { font-size: 19px; line-height: 1.55; max-width: 62ch; }
 .facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid var(--line); }
@@ -154,9 +154,8 @@ table.data th, table.data td { border: 1px solid var(--line); padding: 3px 7px; 
 table.data th:nth-child(-n+2), table.data td:nth-child(-n+2) { text-align: left; }
 #tip { position: fixed; pointer-events: none; z-index: 20; background: var(--fg); color: var(--bg); font: 12px var(--mono); padding: 5px 8px; max-width: 280px; }
 
-footer.in { padding-block: 0 40px; display: flex; flex-direction: column; gap: 8px; font-size: 14px; color: var(--dim); }
+footer.in { padding-block: 24px 40px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 8px; font-size: 14px; color: var(--dim); }
 footer b { color: var(--fg); }
-footer.in::before { content: ""; border-top: 1px solid var(--line); margin-bottom: 16px; }
 
 @media (max-width: 860px) {
   .desk, .finding { grid-template-columns: minmax(0, 1fr); }
@@ -390,22 +389,22 @@ footer.in::before { content: ""; border-top: 1px solid var(--line); margin-botto
     ox.font = `${fs}px ${css("--logo")}`;
     ox.textBaseline = "top";
     ox.fillStyle = "#000";
-    lines.forEach((t, i) => ox.fillText(t, 0, 2 + i * lh));
+    lines.forEach((t, i) => ox.fillText(t, Math.round((tw - widths[i]) / 2), 2 + i * lh));
     const px = ox.getImageData(0, 0, off.width, off.height).data;
     const W = off.width, H = off.height, on = (x, y) => x >= 0 && y >= 0 && x < W && y < H && px[(y * W + x) * 4 + 3] > 110;
-    // trim to the ink so the logo's left edge lines up with the text below
-    let x0 = W, x1 = 0, y0 = H, y1 = 0;
-    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (on(x, y)) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
-    const bw = x1 - x0 + 1, bh = y1 - y0 + 1;
-    const avail = Math.min(cv.parentElement.clientWidth, 560);
-    const S = Math.max(2, Math.floor(avail / bw));
+    const avail = Math.min(cv.parentElement.clientWidth, 640);
+    const S = Math.max(2, Math.floor(avail / (W + 4)));
     const dpr = window.devicePixelRatio || 1;
-    cv.width = bw * S * dpr; cv.height = bh * S * dpr;
-    cv.style.width = bw * S + "px"; cv.style.height = bh * S + "px";
+    cv.width = (W + 4) * S * dpr; cv.height = (H + 4) * S * dpr;
+    cv.style.width = (W + 4) * S + "px"; cv.style.height = (H + 4) * S + "px";
     const g = cv.getContext("2d");
     g.scale(dpr, dpr);
     g.fillStyle = css("--fg");
-    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (on(x, y)) g.fillRect((x - x0) * S, (y - y0) * S, S, S);
+    const near = (x, y) => { for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (on(x + dx, y + dy)) return true; return false; };
+    for (let y = 0; y < H + 3; y++) for (let x = 0; x < W + 3; x++) {
+      if (on(x, y)) { g.fillRect(x * S, y * S, S, S); continue; }
+      if (on(x - 2, y - 2) && !near(x, y) && (x + y) % 2 === 0) g.fillRect(x * S, y * S, S, S);
+    }
   }
 
   /* ---------- pages ---------- */
