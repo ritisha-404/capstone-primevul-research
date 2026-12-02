@@ -38,3 +38,7 @@ Answers from one run on one function are anecdotes, not results: the study found
 ```bash
 python demo/build_demo_data.py --archive <unpacked vulnctx_results folder>
 ```
+
+## Publish on GitHub Pages
+
+`.github/workflows/pages.yml` publishes the replay page whenever `demo/index.html` or `demo/cases.json` changes on `main`. It runs `demo/build_site.py`, which wraps the page in a full HTML document. One-time setup: Settings → Pages → Source: **GitHub Actions**.

@@ -1,6 +1,9 @@
 # An Empirical Evaluation of Program Context and Static Analysis Evidence for LLM-Based Software Vulnerability Detection
 
 BTech Capstone, MIT-WPU
+
+**[▶ Open the interactive demo](https://ritisha-404.github.io/capstone-primevul-research/)**: the framework, real cases with every model's recorded answers, and all results. To run the same pipeline on your own code, see [`demo/README.md`](demo/README.md).
+
 ---
 
 ## 1. Research Question
