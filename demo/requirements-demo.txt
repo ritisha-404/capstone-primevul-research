@@ -1,0 +1,6 @@
+requests>=2.31
+pyyaml>=6.0
+tree-sitter>=0.22
+tree-sitter-c>=0.21
+tree-sitter-cpp>=0.22
+flawfinder>=2.0
