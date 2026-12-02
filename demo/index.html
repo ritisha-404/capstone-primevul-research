@@ -2,273 +2,351 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Cousine:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Cousine:wght@400;700&family=IBM+Plex+Sans:wght@400;600&display=swap">
 <style>
-/* Layout: a scene-release NFO. Pixel logo, boxed release table, ~~~-underlined sections, one narrow monospace column; interactive parts sit in ruled boxes. */
+/* Layout: five short pages behind one top menu. One column, one grid, black and white; monospace for labels and code, a plain sans for reading. */
 :root {
-  --paper: #ffffff;
-  --ink: #000000;
-  --dim: #555555;
-  --rule: #000000;
-  --faint: #e6e6e6;
+  --bg: #ffffff;
+  --fg: #111111;
+  --dim: #5c5c5c;
+  --line: #111111;
+  --faint: #e9e9e9;
+  --soft: #f5f5f5;
   --mono: "Cousine", "Lucida Console", "Courier New", ui-monospace, monospace;
+  --sans: "IBM Plex Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
   --logo: "Bungee", "Arial Black", Impact, sans-serif;
 }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) { --paper: #000000; --ink: #e9e9e9; --dim: #9a9a9a; --rule: #e9e9e9; --faint: #262626; color-scheme: dark; }
+  :root:not([data-theme="light"]) { --bg: #0b0b0b; --fg: #ebebeb; --dim: #a0a0a0; --line: #ebebeb; --faint: #2a2a2a; --soft: #161616; color-scheme: dark; }
 }
-:root[data-theme="dark"] { --paper: #000000; --ink: #e9e9e9; --dim: #9a9a9a; --rule: #e9e9e9; --faint: #262626; color-scheme: dark; }
+:root[data-theme="dark"] { --bg: #0b0b0b; --fg: #ebebeb; --dim: #a0a0a0; --line: #ebebeb; --faint: #2a2a2a; --soft: #161616; color-scheme: dark; }
 
 * { box-sizing: border-box; }
-body { background: var(--paper); color: var(--ink); font: 14px/1.45 var(--mono); }
-.nfo {
-  max-width: 980px; margin: 0 auto;
-  padding-block: 24px 56px;
-  padding-left: max(16px, env(safe-area-inset-left, 0px));
-  padding-right: max(16px, env(safe-area-inset-right, 0px));
-  display: flex; flex-direction: column; gap: 36px;
-}
-h1, h2, h3, p { margin: 0; }
-h1, h2, h3 { font: inherit; font-weight: 700; }
+[hidden] { display: none !important; }
+body { background: var(--bg); color: var(--fg); font: 16px/1.6 var(--sans); }
+h1, h2, h3, p, ul, ol { margin: 0; }
+h1, h2, h3 { font-family: var(--mono); font-weight: 700; line-height: 1.25; text-wrap: balance; }
+h1 { font-size: 28px; }
+h2 { font-size: 19px; }
+h3 { font-size: 16px; }
 a { color: inherit; }
-code { font: inherit; }
-b { font-weight: 700; }
-.dim { color: var(--dim); }
-.c { text-align: center; }
-button, select, input { font: inherit; color: inherit; }
+b { font-weight: 600; }
+button, select { font: inherit; color: inherit; }
 button { cursor: pointer; }
-:focus-visible { outline: 2px dotted var(--ink); outline-offset: 2px; }
-
-/* ~~~ underlined section titles, as in the NFO */
-.h { display: inline-flex; flex-direction: column; align-self: flex-start; font-weight: 400; }
-.h::after { content: "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~"; white-space: nowrap; overflow: hidden; width: 0; min-width: 100%; line-height: 0.9; }
-section { display: flex; flex-direction: column; gap: 14px; }
-.prose { max-width: 78ch; }
-
-/* logo */
-.logo { display: flex; flex-direction: column; align-items: center; gap: 4px; }
-.logo canvas { display: block; max-width: 100%; image-rendering: pixelated; }
-.tagline { align-self: flex-end; margin-right: 8%; letter-spacing: 0.5em; font-size: 12px; white-space: nowrap; }
-
-/* release box */
-.rel { border: 1px solid var(--rule); border-collapse: collapse; width: 100%; max-width: 760px; margin: 0 auto; }
-.rel td { border: 1px solid var(--rule); padding: 8px 12px; vertical-align: top; }
-.rel .top { text-align: center; }
-.kv { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 0 8px; }
-
-ol.steps { margin: 0; padding-left: 3ch; }
-ol.steps li { padding-left: 0.5ch; }
-
-/* ruled boxes */
-.box { border: 1px solid var(--rule); }
-.box-h { display: flex; justify-content: space-between; gap: 4px 12px; flex-wrap: wrap; padding: 6px 10px; border-bottom: 1px solid var(--rule); }
-.box-b { padding: 8px 10px; display: flex; flex-direction: column; gap: 8px; }
-.tag { white-space: nowrap; }
+:focus-visible { outline: 2px dotted var(--fg); outline-offset: 2px; }
+.dim { color: var(--dim); }
+.small { font-size: 14px; }
+.mono { font-family: var(--mono); }
+.prose { max-width: 68ch; }
 .scroll { overflow-x: auto; }
 
-table.grid { border-collapse: collapse; width: 100%; }
-table.grid th, table.grid td { border: 1px solid var(--rule); padding: 4px 8px; text-align: left; vertical-align: top; }
-table.grid th { font-weight: 700; }
+/* top menu */
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line); }
+.top .in { display: flex; align-items: center; gap: 8px 20px; flex-wrap: wrap; padding-block: 10px; }
+.brand { font: 700 15px var(--mono); text-decoration: none; white-space: nowrap; margin-right: auto; }
+nav { display: flex; gap: 4px; flex-wrap: wrap; font: 14px var(--mono); }
+nav a { text-decoration: none; padding: 4px 10px; border: 1px solid transparent; white-space: nowrap; }
+nav a:hover { border-color: var(--line); }
+nav a[aria-current="page"] { background: var(--fg); color: var(--bg); }
 
-/* bracket buttons; pressed = inverted */
-.seg { display: flex; flex-wrap: wrap; gap: 6px; }
-.btn { border: 1px solid var(--rule); background: var(--paper); padding: 3px 8px; text-align: left; line-height: 1.3; border-radius: 0; }
-.btn small { display: block; font-size: 12px; color: var(--dim); }
+.in { max-width: 1040px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+main.in { padding-block: 36px 48px; }
+.view { display: flex; flex-direction: column; gap: 32px; }
+.view > header { display: flex; flex-direction: column; gap: 10px; }
+.eyebrow { font: 13px var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--dim); }
+.block { display: flex; flex-direction: column; gap: 12px; }
+
+/* shared pieces */
+.box { border: 1px solid var(--line); }
+.pad { padding: 16px; }
+.btn { font-family: var(--mono); font-size: 14px; border: 1px solid var(--line); background: var(--bg); padding: 6px 12px; border-radius: 0; line-height: 1.3; }
 .btn:hover { background: var(--faint); }
-.btn[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
-.btn[aria-pressed="true"] small { color: var(--paper); }
-.btn.ctl::before { content: "~"; margin-right: 2px; }
-select { border: 1px solid var(--rule); background: var(--paper); padding: 4px 6px; border-radius: 0; min-width: 0; }
+.btn[aria-pressed="true"], .btn.solid { background: var(--fg); color: var(--bg); }
+a.btn { text-decoration: none; display: inline-block; }
+.row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.pager { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; border-top: 1px solid var(--faint); padding-top: 20px; }
+table.t { border-collapse: collapse; width: 100%; font-size: 15px; }
+table.t th, table.t td { border-bottom: 1px solid var(--faint); padding: 8px 12px 8px 0; text-align: left; vertical-align: top; }
+table.t th { font: 700 13px var(--mono); text-transform: uppercase; letter-spacing: 0.05em; border-bottom-color: var(--line); }
+details > summary { cursor: pointer; font: 14px var(--mono); }
+.hint { font-size: 14px; color: var(--dim); }
 
-/* explorer */
-.controls { padding: 10px; display: flex; flex-direction: column; gap: 12px; }
-.caserow { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
-.caserow select { flex: 1 1 280px; }
-.why { border-left: 3px double var(--rule); padding: 2px 0 2px 10px; }
-.meta { display: flex; flex-wrap: wrap; gap: 2px 20px; color: var(--dim); }
-.meta b { color: var(--ink); }
-.desk { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+/* home */
+.logo { display: flex; justify-content: center; }
+.logo canvas { display: block; max-width: 100%; image-rendering: pixelated; }
+.lead { font-size: 19px; line-height: 1.55; max-width: 62ch; }
+.facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid var(--line); }
+.facts div { padding: 14px 16px; border-left: 1px solid var(--line); display: flex; flex-direction: column; gap: 2px; }
+.facts div:first-child { border-left: 0; }
+.facts b { font: 700 24px var(--mono); }
+.facts span { font-size: 14px; color: var(--dim); }
+ol.list { padding-left: 1.4em; display: flex; flex-direction: column; gap: 8px; max-width: 68ch; }
+
+/* method */
+.steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.steps li { list-style: none; border: 1px solid var(--line); padding: 14px; display: flex; flex-direction: column; gap: 6px; }
+.steps li b { font-family: var(--mono); }
+.steps { padding: 0; }
+.outs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.outs div { border-top: 3px solid var(--line); padding-top: 8px; display: flex; flex-direction: column; gap: 2px; font-size: 15px; }
+.outs div.good { border-top-style: double; border-top-width: 6px; }
+
+/* cases */
+.picker { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px; }
+.picker select { border: 1px solid var(--line); background: var(--bg); padding: 6px 8px; border-radius: 0; min-width: 0; font: 14px var(--mono); }
+.note { border-left: 3px solid var(--line); padding-left: 12px; max-width: 72ch; }
+.meta { display: flex; flex-wrap: wrap; gap: 4px 20px; font-size: 14px; color: var(--dim); }
+.meta b { color: var(--fg); }
+.choose { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 10px 12px; align-items: center; }
+.choose > span { font: 13px var(--mono); text-transform: uppercase; letter-spacing: 0.05em; color: var(--dim); }
+.condhelp { grid-column: 2; font-size: 14px; color: var(--dim); }
+.desk { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 20px; align-items: start; }
 .col { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
-.keys { display: flex; flex-wrap: wrap; gap: 2px 16px; font-size: 12px; color: var(--dim); padding: 6px 10px 0; }
-.code { overflow-x: auto; font-size: 12.5px; line-height: 1.5; padding: 6px 0 8px; }
+.panel-h { display: flex; justify-content: space-between; gap: 4px 12px; flex-wrap: wrap; padding: 8px 12px; border-bottom: 1px solid var(--line); font: 14px var(--mono); }
+.panel-b { padding: 12px; display: flex; flex-direction: column; gap: 8px; font-size: 15px; }
+.keys { display: flex; flex-wrap: wrap; gap: 2px 16px; font: 12px var(--mono); color: var(--dim); padding: 8px 12px 0; }
+.code { overflow-x: auto; font: 13px/1.55 var(--mono); padding: 6px 0 10px; tab-size: 4; }
 .code table { border-collapse: collapse; min-width: 100%; }
 .code td { padding: 0; white-space: pre; vertical-align: top; }
-.code .ln { width: 1%; text-align: right; padding: 0 6px 0 10px; color: var(--dim); user-select: none; }
-.code .g { width: 1%; padding-right: 6px; user-select: none; font-weight: 700; }
-.code .src { padding-right: 14px; }
-.code tr.chg .ln { color: var(--ink); font-weight: 700; }
-.code tr.chg .src { background: repeating-linear-gradient(90deg, var(--faint) 0 1px, transparent 1px 3px); }
-.code tr.pick td { background: var(--ink); color: var(--paper); }
-pre.ctx { margin: 6px 0 0; max-height: 240px; overflow: auto; border: 1px dashed var(--rule); padding: 8px; font-size: 12px; line-height: 1.4; }
-ul.fl { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.code .ln { width: 1%; text-align: right; padding: 0 8px 0 12px; color: var(--dim); user-select: none; }
+.code .g { width: 1%; padding-right: 8px; user-select: none; font-weight: 700; }
+.code .src { padding-right: 16px; }
+.code tr.chg .ln { color: var(--fg); font-weight: 700; }
+.code tr.chg .src { background: var(--faint); }
+.code tr.pick td { background: var(--fg); color: var(--bg); }
+pre.ctx { margin: 0; max-height: 260px; overflow: auto; border: 1px dashed var(--line); padding: 10px; font: 12px/1.45 var(--mono); }
+ul.fl { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 4px; font: 13px var(--mono); }
 ul.fl li { overflow-wrap: anywhere; }
-details > summary { cursor: pointer; }
-
-.card { border: 1px solid var(--rule); background: var(--paper); padding: 8px 10px; text-align: left; display: flex; flex-direction: column; gap: 4px; width: 100%; border-radius: 0; }
-.card:hover { background: var(--faint); }
-.card[aria-pressed="true"] { outline: 3px double var(--rule); outline-offset: -5px; }
-.card .top { display: flex; justify-content: space-between; gap: 8px; }
-.says { font-weight: 700; }
-.quote { color: var(--dim); }
-.hint { font-size: 12px; color: var(--dim); }
-
-.sc { border-collapse: collapse; width: 100%; font-size: 12px; }
-.sc th, .sc td { border: 1px solid var(--rule); padding: 0; text-align: center; }
-.sc th { padding: 2px 4px; font-weight: 700; }
-.sc td.m { text-align: left; padding: 2px 6px; white-space: nowrap; }
-.sc button { width: 100%; border: 0; background: transparent; padding: 3px 2px; min-width: 52px; font-size: 12px; }
+.truth { padding: 10px 12px; background: var(--soft); border: 1px solid var(--line); font-size: 15px; }
+.truth b { font-family: var(--mono); }
+.card { border: 1px solid var(--line); background: var(--bg); padding: 10px 12px; text-align: left; display: flex; flex-direction: column; gap: 4px; width: 100%; border-radius: 0; font-size: 15px; }
+.card:hover { background: var(--soft); }
+.card[aria-pressed="true"] { outline: 3px solid var(--fg); outline-offset: -3px; }
+.card .h { display: flex; justify-content: space-between; align-items: center; gap: 8px; font: 700 14px var(--mono); }
+.chip { font: 700 12px var(--mono); padding: 1px 8px; border: 1px solid var(--line); white-space: nowrap; }
+.chip.ok { background: var(--fg); color: var(--bg); }
+.says { font: 700 14px var(--mono); }
+.quote { color: var(--dim); font-size: 14px; }
+.sc { border-collapse: collapse; width: 100%; font: 12px var(--mono); }
+.sc th, .sc td { border: 1px solid var(--line); padding: 0; text-align: center; }
+.sc th { padding: 4px; }
+.sc td.m { text-align: left; padding: 4px 8px; white-space: nowrap; }
+.sc button { width: 100%; border: 0; background: transparent; padding: 5px 2px; min-width: 56px; font: inherit; }
 .sc button:hover { background: var(--faint); }
 .sc button.ok { font-weight: 700; }
-.sc button.cur { background: var(--ink); color: var(--paper); }
+.sc button.cur { background: var(--fg); color: var(--bg); }
 
-/* findings with block-character bars */
-.reveals { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
-.reveal { padding: 10px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
-.reveal.wide { grid-column: 1 / -1; }
-.bars { white-space: pre; overflow-x: auto; font-size: 13px; line-height: 1.35; }
+/* findings */
+.finding { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px 28px; padding: 20px 0; border-top: 1px solid var(--line); }
+.finding .txt { display: flex; flex-direction: column; gap: 10px; }
+.finding .num { font: 13px var(--mono); color: var(--dim); }
+.finding .vis { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.bars { white-space: pre; overflow-x: auto; font: 13px/1.6 var(--mono); }
+.shout { font: 700 15px var(--mono); text-transform: uppercase; border: 1px solid var(--line); padding: 14px 16px; }
 
-/* chart */
-.chart { padding: 10px; display: flex; flex-direction: column; gap: 10px; }
-.legend { display: flex; flex-wrap: wrap; gap: 2px 18px; }
+/* results */
+.legend { display: flex; flex-wrap: wrap; gap: 4px 18px; font: 14px var(--mono); }
 .svgwrap { overflow-x: auto; }
 .svgwrap svg { display: block; min-width: 620px; width: 100%; height: auto; font-family: var(--mono); }
-table.data { border-collapse: collapse; font-size: 12px; margin-top: 6px; font-variant-numeric: tabular-nums; }
-table.data th, table.data td { border: 1px solid var(--rule); padding: 2px 6px; text-align: right; white-space: nowrap; }
+table.data { border-collapse: collapse; font: 12px var(--mono); margin-top: 8px; font-variant-numeric: tabular-nums; }
+table.data th, table.data td { border: 1px solid var(--line); padding: 3px 7px; text-align: right; white-space: nowrap; }
 table.data th:nth-child(-n+2), table.data td:nth-child(-n+2) { text-align: left; }
-#tip { position: fixed; pointer-events: none; z-index: 20; background: var(--ink); color: var(--paper); font-size: 12px; padding: 4px 7px; max-width: 280px; }
+#tip { position: fixed; pointer-events: none; z-index: 20; background: var(--fg); color: var(--bg); font: 12px var(--mono); padding: 5px 8px; max-width: 280px; }
 
-footer { display: flex; flex-direction: column; align-items: center; gap: 16px; text-align: center; }
-.tri { display: grid; grid-template-columns: 1fr auto 1fr; gap: 14px; align-items: center; }
-.tri pre { margin: 0; line-height: 1.1; }
-.shout { text-transform: uppercase; }
+footer.in { padding-block: 24px 40px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 8px; font-size: 14px; color: var(--dim); }
+footer b { color: var(--fg); }
 
-@media (max-width: 600px) {
-  .rel tr:nth-child(2) td { display: block; border-width: 0 0 1px 0; }
-  .rel tr:nth-child(2) td:last-child { border-bottom: 0; }
-}
 @media (max-width: 860px) {
-  .desk, .reveals { grid-template-columns: minmax(0, 1fr); }
-  .tagline { margin-right: 0; letter-spacing: 0.3em; }
+  .desk, .finding { grid-template-columns: minmax(0, 1fr); }
+  .steps, .outs, .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .facts div:nth-child(3) { border-left: 0; }
+  .facts div:nth-child(n+3) { border-top: 1px solid var(--line); }
+}
+@media (max-width: 560px) {
+  h1 { font-size: 23px; }
+  .lead { font-size: 17px; }
+  .steps, .outs { grid-template-columns: minmax(0, 1fr); }
+  .choose { grid-template-columns: minmax(0, 1fr); }
+  .condhelp { grid-column: 1; }
+  .brand { margin-right: 0; }
 }
 </style>
 
 <div class="nfo">
-  <header class="logo" aria-label="Isolating What Helps">
-    <canvas id="logo" width="10" height="10" role="img" aria-label="Isolating What Helps"></canvas>
-    <span class="tagline">2 0 2 6 &nbsp; &lt;MIT-WPU&gt;</span>
-  </header>
+<div class="top"><div class="in">
+  <a class="brand" href="#home">Isolating What Helps</a>
+  <nav aria-label="Pages">
+    <a href="#home">Home</a>
+    <a href="#method">How it works</a>
+    <a href="#cases">Cases</a>
+    <a href="#findings">Findings</a>
+    <a href="#results">Results</a>
+  </nav>
+</div></div>
 
-  <table class="rel">
-    <tr><td colspan="2" class="top"><b>Isolating What Helps</b><br>A Controlled Evaluation Framework for Program Context and Static Analysis Evidence in LLM-Based Vulnerability Detection</td></tr>
-    <tr>
-      <td><div class="kv"><span>Size:</span><span>250 bug/fix pairs (PrimeVul)</span><span>Answers:</span><span>18,000 recorded</span></div></td>
-      <td><div class="kv"><span>Study Type :</span><span>Controlled 2×2</span><span>Models     :</span><span>3 models, 4 runs</span><span>Protection :</span><span>Placebo + shuffled controls</span></div></td>
-    </tr>
-  </table>
+<main class="in">
 
-  <section>
-    <h2 class="h">Study Notes</h2>
-    <p class="prose">AI models that hunt for security bugs are often handed extra material: the code around the function, or warnings from analysis tools. Everyone assumes more information helps. This study tests that properly. Everything stays fixed except one piece of information, decoys check whether the model actually reads it, and a model only scores when it can tell a bug apart from its own fix.</p>
+  <!-- HOME -->
+  <section class="view" id="v-home">
+    <div class="logo"><canvas id="logo" width="10" height="10" role="img" aria-label="Isolating What Helps"></canvas></div>
+    <header>
+      <h1>Does giving an AI more information help it find security bugs?</h1>
+      <p class="lead">AI models that look for security bugs are often given extra material: the code around a function, or warnings from analysis tools. Most people assume this helps. This study tested it with controls, and in most cases it did not.</p>
+    </header>
+    <div class="facts">
+      <div><b>250</b><span>real bugs, each with its fix</span></div>
+      <div><b>6</b><span>prompt versions per function</span></div>
+      <div><b>3</b><span>AI models, 4 runs</span></div>
+      <div><b>18,000</b><span>answers recorded</span></div>
+    </div>
+    <div class="block">
+      <h2>What we found</h2>
+      <ol class="list">
+        <li>With the code alone, every model did no better than guessing.</li>
+        <li>Adding the surrounding code helped no model.</li>
+        <li>Adding analysis tool warnings made the small model copy the tools instead of reading the code. Accuracy did not show this; scoring bug and fix together did.</li>
+        <li>Only GPT-4.1 improved with tool warnings, in a single run.</li>
+      </ol>
+    </div>
+    <div class="row">
+      <a class="btn solid" href="#method">How it works →</a>
+      <a class="btn" href="#cases">Look at real cases</a>
+      <a class="btn" href="#findings">Skip to findings</a>
+    </div>
   </section>
 
-  <section>
-    <h2 class="h">Method Notes</h2>
+  <!-- METHOD -->
+  <section class="view" id="v-method" hidden>
+    <header>
+      <span class="eyebrow">How it works</span>
+      <h1>Change one thing at a time, and check it with a decoy</h1>
+    </header>
     <ol class="steps">
-      <li>Show every function six ways (below). Same instructions, model and settings each time.</li>
-      <li>Swap the real extra information for a decoy of the same size.</li>
-      <li>Score on pairs: flag the bug <b>and</b> pass its fix, or no credit.</li>
-      <li>Compare. If the real thing doesn't beat its decoy, the model isn't using it.</li>
+      <li><b>1. Same function, six prompts</b><span>Each function is shown six ways. The instructions, model and settings never change.</span></li>
+      <li><b>2. Add one extra</b><span>Surrounding code, tool warnings, or both are added to the prompt.</span></li>
+      <li><b>3. Swap in a decoy</b><span>The extra is replaced by fake material of the same size, to see if the model actually reads it.</span></li>
+      <li><b>4. Score in pairs</b><span>The model must flag the bug <i>and</i> pass its fixed version to get credit.</span></li>
     </ol>
-    <div class="scroll">
-      <table class="grid">
-        <tr><th>Cond.</th><th>Context</th><th>Findings</th><th>Purpose</th></tr>
-        <tr><td>A</td><td>-</td><td>-</td><td>Code-only baseline</td></tr>
-        <tr><td>B</td><td>Real</td><td>-</td><td>Effect of context</td></tr>
-        <tr><td>C</td><td>-</td><td>Real</td><td>Effect of analyser findings</td></tr>
-        <tr><td>D</td><td>Real</td><td>Real</td><td>Joint effect</td></tr>
-        <tr><td>~Bp</td><td>Placebo, same size</td><td>-</td><td>Content of context vs. a longer prompt</td></tr>
-        <tr><td>~Cs</td><td>-</td><td>Shuffled, same number</td><td>What findings say vs. that they exist</td></tr>
-      </table>
+    <div class="block">
+      <h2>The six prompts</h2>
+      <div class="scroll">
+        <table class="t">
+          <tr><th>Prompt</th><th>Surrounding code</th><th>Tool warnings</th><th>What it tests</th></tr>
+          <tr><td class="mono">A</td><td>none</td><td>none</td><td>The baseline: code only</td></tr>
+          <tr><td class="mono">B</td><td>real</td><td>none</td><td>Does surrounding code help?</td></tr>
+          <tr><td class="mono">C</td><td>none</td><td>real</td><td>Do tool warnings help?</td></tr>
+          <tr><td class="mono">D</td><td>real</td><td>real</td><td>Do both together help?</td></tr>
+          <tr><td class="mono">Bp</td><td>decoy</td><td>none</td><td>Is B better than just a longer prompt?</td></tr>
+          <tr><td class="mono">Cs</td><td>none</td><td>decoy</td><td>Is C better than warnings that point at random lines?</td></tr>
+        </table>
+      </div>
+      <p class="hint">Surrounding code: definitions from the same file that the function uses, up to 1,500 tokens. Tool warnings: what Cppcheck, Flawfinder and Semgrep flagged inside the function.</p>
     </div>
-    <p class="prose dim">Pair outcomes: <b>pair correct</b> (bug flagged, fix passed) · both vulnerable · both safe · reversed. Random guessing gets 22.7% of pairs correct.</p>
+    <div class="block">
+      <h2>Why score in pairs</h2>
+      <p class="prose">Every bug comes with its fixed version. A model that calls everything "vulnerable" gets half the functions right, so accuracy looks fine. Scoring both versions together shows whether the model can actually tell them apart. Each pair ends one of four ways:</p>
+      <div class="outs">
+        <div class="good"><b>Pair correct</b><span class="dim">bug flagged, fix passed</span></div>
+        <div><b>Both vulnerable</b><span class="dim">flags everything</span></div>
+        <div><b>Both safe</b><span class="dim">misses the bug</span></div>
+        <div><b>Reversed</b><span class="dim">flags the fix, passes the bug</span></div>
+      </div>
+      <p class="hint">Guessing at random gets 22.7% of pairs correct.</p>
+    </div>
+    <div class="pager"><a class="btn" href="#home">← Home</a><a class="btn solid" href="#cases">Next: real cases →</a></div>
   </section>
 
-  <section id="explore">
-    <h2 class="h">Case Viewer</h2>
-    <p class="prose">Real answers recorded in the experiment, replayed. Nothing here calls an AI. Each case was picked because it shows one of the findings further down.</p>
-    <div class="box controls">
-      <div class="caserow">
-        <button class="btn" id="prev" type="button" aria-label="Previous case">[ &lt; prev ]</button>
+  <!-- CASES -->
+  <section class="view" id="v-cases" hidden>
+    <header>
+      <span class="eyebrow">Cases</span>
+      <h1>Real answers from the experiment</h1>
+      <p class="prose dim">Ten real bugs, with what each model said under each prompt. These are recorded answers being replayed; nothing here calls an AI.</p>
+    </header>
+
+    <div class="box pad block">
+      <div class="picker">
+        <button class="btn" id="prev" type="button" aria-label="Previous case">←</button>
         <select id="casesel" aria-label="Case"></select>
-        <button class="btn" id="next" type="button" aria-label="Next case">[ next &gt; ]</button>
+        <button class="btn" id="next" type="button" aria-label="Next case">→</button>
       </div>
-      <div class="why" id="whycase"><span id="status">Loading cases...</span></div>
+      <p class="note" id="whycase"><span id="status">Loading cases...</span></p>
       <div class="meta" id="casemeta"></div>
-      <div>Version:</div>
-      <div class="seg" id="verseg">
-        <button type="button" class="btn" data-v="vuln" aria-pressed="true">Before fix<small>has the bug</small></button>
-        <button type="button" class="btn" data-v="fixed" aria-pressed="false">After fix<small>bug removed</small></button>
+      <div class="choose">
+        <span>Version</span>
+        <div class="row" id="verseg">
+          <button type="button" class="btn" data-v="vuln" aria-pressed="true">Before the fix (has the bug)</button>
+          <button type="button" class="btn" data-v="fixed" aria-pressed="false">After the fix</button>
+        </div>
+        <span>Prompt</span>
+        <div class="row" id="condseg"></div>
+        <p class="condhelp" id="condhelp"></p>
       </div>
-      <div>Condition:</div>
-      <div class="seg" id="condseg"></div>
     </div>
+
     <div class="desk">
       <div class="col" id="prompt"></div>
       <div class="col">
-        <div class="box box-b" id="truth"></div>
+        <div class="truth" id="truth"></div>
         <div class="col" id="cards" style="gap:8px"></div>
-        <p class="hint">Click a model to mark the lines it pointed at.</p>
-        <div class="box">
-          <div class="box-h"><span>Pair result, this case</span></div>
-          <div class="box-b">
-            <div class="scroll"><table class="sc" id="scoretable"></table></div>
-            <p class="hint">Click a cell to switch condition.</p>
-          </div>
-        </div>
+        <p class="hint">Click a model to highlight the lines it pointed at.</p>
       </div>
     </div>
+
+    <details>
+      <summary>Show how every model scored this pair, under every prompt</summary>
+      <div class="block" style="margin-top:12px">
+        <div class="scroll"><table class="sc" id="scoretable"></table></div>
+        <p class="hint">✓ pair correct · both V = flagged both · both S = passed both · rev = reversed. Click a cell to open that prompt.</p>
+      </div>
+    </details>
+    <div class="pager"><a class="btn" href="#method">← How it works</a><a class="btn solid" href="#findings">Next: findings →</a></div>
   </section>
 
-  <section>
-    <h2 class="h">Findings</h2>
-    <p class="prose">With code only, every model sat near chance, as earlier work found. The controls then exposed effects that accuracy alone would have missed.</p>
-    <div class="reveals" id="reveals"></div>
+  <!-- FINDINGS -->
+  <section class="view" id="v-findings" hidden>
+    <header>
+      <span class="eyebrow">Findings</span>
+      <h1>What the controls showed</h1>
+      <p class="prose dim">Each finding links to a real case that shows it.</p>
+    </header>
+    <div id="reveals"></div>
+    <p class="shout">Evaluate on pairs. Add controls. If a gain doesn't beat its decoy, it isn't a gain.</p>
+    <div class="pager"><a class="btn" href="#cases">← Cases</a><a class="btn solid" href="#results">Next: full results →</a></div>
   </section>
 
-  <section>
-    <h2 class="h">Full Results</h2>
-    <div class="box chart">
-      <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center">
+  <!-- RESULTS -->
+  <section class="view" id="v-results" hidden>
+    <header>
+      <span class="eyebrow">Results</span>
+      <h1>Every model under every prompt</h1>
+    </header>
+    <div class="box pad block">
+      <div class="row" style="justify-content:space-between">
         <div class="legend" id="legend"></div>
-        <div class="seg" id="metricseg">
-          <button type="button" class="btn" data-k="pc" aria-pressed="true">Pair correct</button>
+        <div class="row" id="metricseg">
+          <button type="button" class="btn" data-k="pc" aria-pressed="true">Pairs correct</button>
           <button type="button" class="btn" data-k="acc" aria-pressed="false">Accuracy</button>
         </div>
       </div>
       <div class="svgwrap" id="chart"></div>
       <p class="hint" id="chartnote"></p>
-      <details><summary>[ show as table ]</summary><div class="scroll" id="datatable"></div></details>
-      <details><summary>[ show statistical tests ]</summary><div class="scroll" id="teststable"></div></details>
     </div>
-  </section>
-
-  <section>
-    <h2 class="h">Acknowledgements</h2>
-    <p class="prose">Thanks to Ding et al. for the PrimeVul dataset, to the authors of Cppcheck, Flawfinder, Semgrep and Tree-sitter, and to everyone who reviewed this work.</p>
-  </section>
-
-  <footer>
-    <div class="tri">
-      <span>Isolating What Helps</span>
-      <pre aria-hidden="true">    /\
-   /  \
-  /\  /\
- /  \/  \</pre>
-      <span>since 2026</span>
+    <details><summary>Show the numbers as a table</summary><div class="scroll" id="datatable"></div></details>
+    <details><summary>Show the statistical tests</summary><div class="scroll" id="teststable"></div></details>
+    <div class="block">
+      <h2>About the data</h2>
+      <p class="prose small dim">500 functions (250 vulnerable/patched pairs) from the PrimeVul paired test split, stratified by bug type. Surrounding code: Tree-sitter, same file, up to 1,500 tokens. Tool warnings: Cppcheck 2.13.0, Flawfinder 2.0.20, Semgrep 1.184.0 (Semgrep reported nothing inside any sampled function). Qwen2.5-Coder 7B: 3 runs at temperature 0.7, majority vote, explanations not kept. GPT models: one run per prompt, so differences of a few points need caution.</p>
     </div>
-    <p class="shout">Evaluate on pairs. Add controls.<br>If a gain doesn't beat its decoy, it isn't a gain!!</p>
-    <p class="dim" style="max-width:78ch">500 functions (250 vulnerable/patched pairs), PrimeVul paired test split, stratified by bug type. Context: Tree-sitter, same file, ≤1,500 tokens. Findings: Cppcheck 2.13.0, Flawfinder 2.0.20, Semgrep 1.184.0 (Semgrep reported nothing inside any sampled function). Qwen2.5-Coder 7B: 3 runs at T 0.7, majority vote, explanations not kept. GPT models: one run per condition, so single-run differences of a few points need caution.</p>
-  </footer>
+    <div class="pager"><a class="btn" href="#findings">← Findings</a><a class="btn" href="#home">Back to start</a></div>
+  </section>
+</main>
+
+<footer class="in">
+  <p><b>Isolating What Helps</b>: A Controlled Evaluation Framework for Program Context and Static Analysis Evidence in LLM-Based Vulnerability Detection. MIT-WPU.</p>
+  <p>Acknowledgements: thanks to Ding et al. for the PrimeVul dataset, to the authors of Cppcheck, Flawfinder, Semgrep and Tree-sitter, and to everyone who reviewed this work.</p>
+</footer>
 </div>
 <div id="tip" hidden></div>
 
@@ -276,12 +354,17 @@ footer { display: flex; flex-direction: column; align-items: center; gap: 16px; 
 (function () {
   const CONDS = ["A", "B", "C", "D", "Bp", "Cs"];
   const CL = {
-    A: ["Code only", "baseline"], B: ["+ Context", "real surrounding code"], C: ["+ Findings", "real tool warnings"],
-    D: ["+ Both", "real context + warnings"], Bp: ["Placebo context", "decoy code, same size"], Cs: ["Shuffled findings", "decoy warnings"]
+    A: ["Code only", "The function alone."],
+    B: ["+ Surrounding code", "The function plus real surrounding code from the same file."],
+    C: ["+ Tool warnings", "The function plus real warnings from analysis tools."],
+    D: ["+ Both", "The function plus real surrounding code and real tool warnings."],
+    Bp: ["Decoy code", "The function plus unrelated code of the same length. A control for B."],
+    Cs: ["Decoy warnings", "The function plus warnings from other functions, moved onto its lines. A control for C."]
   };
   const CTL = new Set(["Bp", "Cs"]);
+  const VIEWS = ["home", "method", "cases", "findings", "results"];
   const SHAPE = { qwen: "●", mini07: "■", mini0: "▲", gpt41: "◆" };
-  const state = { i: 0, v: "vuln", c: "A", m: "qwen", metric: "pc" };
+  const state = { i: 0, v: "vuln", c: "A", m: "qwen", metric: "pc", view: "home" };
   let D = null;
 
   const $ = (id) => document.getElementById(id);
@@ -291,9 +374,11 @@ footer { display: flex; flex-direction: column; align-items: center; gap: 16px; 
   const runName = (k) => D.runs.find((r) => r.key === k).name;
   const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 
-  /* ---------- pixel logo: rasterise a heavy face, then draw blocks with a dithered drop shadow ---------- */
+  /* ---------- pixel logo ---------- */
   async function drawLogo() {
-    const cv = $("logo"), lines = ["ISOLATING", "WHAT HELPS"];
+    const cv = $("logo");
+    if (!cv.offsetParent) return;
+    const lines = ["ISOLATING", "WHAT HELPS"];
     try { await document.fonts.load('40px "Bungee"'); } catch (e) { /* fallback face */ }
     const off = document.createElement("canvas"), ox = off.getContext("2d");
     const fs = 18, lh = fs + 4;
@@ -307,26 +392,38 @@ footer { display: flex; flex-direction: column; align-items: center; gap: 16px; 
     lines.forEach((t, i) => ox.fillText(t, Math.round((tw - widths[i]) / 2), 2 + i * lh));
     const px = ox.getImageData(0, 0, off.width, off.height).data;
     const W = off.width, H = off.height, on = (x, y) => x >= 0 && y >= 0 && x < W && y < H && px[(y * W + x) * 4 + 3] > 110;
-    const avail = Math.min(cv.parentElement.clientWidth, 860);
-    const S = Math.max(3, Math.floor(avail / (W + 4)));
+    const avail = Math.min(cv.parentElement.clientWidth, 640);
+    const S = Math.max(2, Math.floor(avail / (W + 4)));
     const dpr = window.devicePixelRatio || 1;
     cv.width = (W + 4) * S * dpr; cv.height = (H + 4) * S * dpr;
     cv.style.width = (W + 4) * S + "px"; cv.style.height = (H + 4) * S + "px";
     const g = cv.getContext("2d");
     g.scale(dpr, dpr);
-    const ink = css("--ink");
-    g.fillStyle = ink;
+    g.fillStyle = css("--fg");
     const near = (x, y) => { for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (on(x + dx, y + dy)) return true; return false; };
     for (let y = 0; y < H + 3; y++) for (let x = 0; x < W + 3; x++) {
       if (on(x, y)) { g.fillRect(x * S, y * S, S, S); continue; }
-      // shadow: the letters pushed down-right by 2, checkerboard dithered, with a 1-pixel gap from the letters
       if (on(x - 2, y - 2) && !near(x, y) && (x + y) % 2 === 0) g.fillRect(x * S, y * S, S, S);
     }
-    // carve a highlight line through each stroke, like the inner white of a blocky logo
-    g.fillStyle = css("--paper");
-    for (let y = 1; y < H; y++) for (let x = 1; x < W; x++) {
-      if (on(x, y) && on(x - 1, y - 1) && on(x + 1, y + 1) && !on(x - 2, y - 2) && on(x + 2, y + 2)) g.fillRect(x * S + S * 0.3, y * S + S * 0.3, S * 0.4, S * 0.4);
+  }
+
+  /* ---------- pages ---------- */
+  function route() {
+    let h = location.hash.slice(1), caseKey = null;
+    if (h.startsWith("case-")) { caseKey = h.slice(5); h = "cases"; }
+    if (!VIEWS.includes(h)) h = "home";
+    const changed = h !== state.view;
+    state.view = h;
+    VIEWS.forEach((v) => { $("v-" + v).hidden = v !== h; });
+    document.querySelectorAll("nav a").forEach((a) => {
+      if (a.getAttribute("href") === "#" + h) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+    });
+    if (h === "home") drawLogo();
+    if (D && caseKey) {
+      const k = D.cases.findIndex((c) => c.pair === caseKey);
+      if (k >= 0) goCase(k, true);
     }
+    if (changed || caseKey) window.scrollTo(0, 0);
   }
 
   function outcome(cs, m, c) {
@@ -338,25 +435,26 @@ footer { display: flex; flex-direction: column; align-items: center; gap: 16px; 
     state.i = (k + D.cases.length) % D.cases.length;
     const cs = D.cases[state.i];
     if (useStart) { state.v = cs.start.v; state.c = cs.start.c; state.m = cs.start.m; }
-    try { history.replaceState(null, "", "#case-" + cs.pair); } catch (e) { /* ignore */ }
+    if (state.view === "cases") { try { history.replaceState(null, "", "#case-" + cs.pair); } catch (e) { /* ignore */ } }
     render();
   }
 
-  /* ---------- explorer ---------- */
+  /* ---------- cases ---------- */
   function render() {
     const cs = D.cases[state.i];
     const side = cs[state.v];
     $("casesel").value = String(state.i);
     $("whycase").innerHTML = `<b>${esc(cs.tag_title)}.</b> ${esc(cs.note)}`;
     $("casemeta").innerHTML =
-      `<span>Project: <b>${esc(cs.project)}</b></span>` + (cs.file ? `<span>File: ${esc(cs.file)}</span>` : "") +
-      `<span>Bug: <b>${esc(cs.cwe_name)}</b> (${esc(cs.cwe)})</span>` +
+      `<span>Project: <b>${esc(cs.project)}</b></span>` +
+      `<span>Bug type: <b>${esc(cs.cwe_name)}</b> (${esc(cs.cwe)})</span>` +
       (cs.cve ? `<span><a href="https://nvd.nist.gov/vuln/detail/${esc(cs.cve)}" target="_blank" rel="noopener">${esc(cs.cve)}</a></span>` : "") +
-      `<span><a href="${esc(cs.project_url)}/commit/${esc(cs.commit)}" target="_blank" rel="noopener">[ the real fix ]</a></span>`;
+      `<span><a href="${esc(cs.project_url)}/commit/${esc(cs.commit)}" target="_blank" rel="noopener">See the real fix</a></span>`;
     document.querySelectorAll("#verseg .btn").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.v === state.v)));
     document.querySelectorAll("#condseg .btn").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.c === state.c)));
+    $("condhelp").textContent = CL[state.c][1];
     renderPrompt(cs, side);
-    $("truth").innerHTML = `<span>Correct answer for this version: <b>${state.v === "vuln" ? "VULNERABLE" : "NOT VULNERABLE"}</b></span>`;
+    $("truth").innerHTML = `Correct answer for this version: <b>${state.v === "vuln" ? "VULNERABLE" : "NOT VULNERABLE"}</b>`;
     renderCards(side);
     renderScore(cs);
   }
@@ -377,36 +475,28 @@ footer { display: flex; flex-direction: column; align-items: center; gap: 16px; 
       const w = warnAt[n] ? `<span title="${esc(warnAt[n].join("\n"))}">${fMode === "decoy" ? "~" : "!"}</span>` : "";
       return `<tr class="${cl}"><td class="ln">${n}</td><td class="g">${changed.has(n) ? sign : " "}${w || " "}</td><td class="src">${esc(ln) || " "}</td></tr>`;
     }).join("");
-    const keys = `<span>${sign} line the real fix ${state.v === "vuln" ? "changed" : "added"}</span>` +
-      `<span>▇ inverted = lines ${esc(runName(state.m))} pointed at</span>` +
-      (fMode ? `<span>${fMode === "decoy" ? "~ decoy warning" : "! tool warning"}</span>` : "");
+    const keys = `<span>${sign} = line the fix ${state.v === "vuln" ? "changed" : "added"}</span>` +
+      `<span>dark = lines ${esc(runName(state.m))} pointed at</span>` +
+      (fMode ? `<span>${fMode === "decoy" ? "~ = decoy warning" : "! = tool warning"}</span>` : "");
 
-    const ctxText = ctxMode === "real" ? side.context : ctxMode === "decoy" ? side.placebo : "";
-    let ctxTag = ctxMode === "real" ? "[REAL]" : "[DECOY]", ctxBody;
-    if (ctxText) {
-      ctxBody = `<p class="hint">${ctxMode === "decoy" ? "Code from an unrelated project, cut to the same length as the real surrounding code. Tests whether the model reads the content or just reacts to a longer prompt." : "Definitions this function uses (macros, types, globals, the functions it calls and that call it), taken from the same file."}</p>
-        <details><summary>[ show the code the model saw ]</summary><pre class="ctx">${esc(ctxText)}</pre></details>`;
-    } else if (ctxMode) {
-      ctxTag = "[EMPTY]";
-      ctxBody = `<p class="dim">${ctxMode === "decoy" ? "No real surrounding code was found for this function, so there was nothing to replace with a decoy. The prompt was the same as in B." : "No surrounding code could be found for this function, and the prompt said so."}</p>`;
+    const panel = (title, tag, body) => `<div class="box"><div class="panel-h"><span>${title}</span><span>${tag}</span></div><div class="panel-b">${body}</div></div>`;
+    let extra = "";
+    if (ctxMode) {
+      const text = ctxMode === "real" ? side.context : side.placebo;
+      const title = ctxMode === "real" ? "Surrounding code" : "Decoy code";
+      extra += text
+        ? panel(title, ctxMode === "real" ? "real" : "decoy", `<p class="hint">${ctxMode === "decoy" ? "Code from an unrelated project, cut to the same length as the real surrounding code." : "Definitions this function uses, taken from the same file."}</p><details><summary>Show what the model saw</summary><pre class="ctx">${esc(text)}</pre></details>`)
+        : panel(title, "empty", `<p class="dim">${ctxMode === "decoy" ? "No surrounding code was found for this function, so there was nothing to replace. The prompt was the same as B." : "No surrounding code was found for this function, and the prompt said so."}</p>`);
     }
-    let fTag = fMode === "real" ? "[REAL]" : "[DECOY]", fBody;
-    if (warns.length) {
-      fBody = `<p class="hint">${fMode === "decoy" ? "Warnings taken from other functions, as many as this function really has, with line numbers moved into its range. Tests whether the model reads what the warnings say." : "What Cppcheck and Flawfinder flagged in this function. Tools like these raise many false alarms and miss real bugs."}</p>
-        <ul class="fl">${warns.map((f) => `<li>${fMode === "decoy" ? "~" : "!"} [${esc(f.tool)}] line ${esc(f.line)}: ${esc(f.msg)}</li>`).join("")}</ul>`;
-    } else if (fMode) {
-      fTag = "[EMPTY]";
-      fBody = `<p class="dim">${fMode === "decoy" ? "The tools found nothing in this function, so there were no warnings to swap for decoys. The prompt said the tools reported nothing, the same as in C." : "The tools found nothing in this function, and the prompt said so."}</p>`;
+    if (fMode) {
+      const title = fMode === "real" ? "Tool warnings" : "Decoy warnings";
+      extra += warns.length
+        ? panel(title, fMode === "real" ? "real" : "decoy", `<p class="hint">${fMode === "decoy" ? "Warnings from other functions, moved onto this function's lines." : "What the analysis tools flagged in this function. Such tools often raise false alarms."}</p><ul class="fl">${warns.map((f) => `<li>${fMode === "decoy" ? "~" : "!"} line ${esc(f.line)} [${esc(f.tool)}] ${esc(f.msg)}</li>`).join("")}</ul>`)
+        : panel(title, "empty", `<p class="dim">The tools found nothing in this function${fMode === "decoy" ? ", so there was nothing to swap. The prompt was the same as C" : ", and the prompt said so"}.</p>`);
     }
-    const left = [!ctxMode && "surrounding code", !fMode && "analysis tool warnings"].filter(Boolean);
-    const box = (title, tag, body) => `<div class="box"><div class="box-h"><span>${title}</span><span class="tag">${tag}</span></div><div class="box-b">${body}</div></div>`;
-
     $("prompt").innerHTML =
-      `<div class="box"><div class="box-h"><span>Function under review: <b>${esc(cs.func)}()</b></span><span class="tag">[SAME IN EVERY CONDITION]</span></div>
-        <div class="keys">${keys}</div><div class="code"><table>${rows}</table></div></div>` +
-      (ctxMode ? box("Surrounding code", ctxTag, ctxBody) : "") +
-      (fMode ? box("Analysis tool warnings", fTag, fBody) : "") +
-      (left.length ? `<p class="hint">Not in this prompt: ${left.join(" or ")}.${state.c === "A" ? " Condition A shows the function alone." : ""}</p>` : "");
+      `<div class="box"><div class="panel-h"><span><b>${esc(cs.func)}()</b></span><span>${esc(cs.file || "")}</span></div>
+        <div class="keys">${keys}</div><div class="code"><table>${rows}</table></div></div>` + extra;
   }
 
   function renderCards(side) {
@@ -414,22 +504,22 @@ footer { display: flex; flex-direction: column; align-items: center; gap: 16px; 
     $("cards").innerHTML = D.runs.map((r) => {
       const a = side.answers[r.key][state.c];
       const ok = a.vuln === truth;
-      const extra = r.explains && typeof a.conf === "number" ? `confidence ${a.conf}` : r.key === "qwen" ? (a.agree ? "3 of 3 runs agree" : "runs split, majority shown") : "";
-      const lines = a.vuln && a.lines && a.lines.length ? ` Lines ${a.lines.join(", ")}.` : "";
+      const extra = r.key === "qwen" ? (a.agree ? "all 3 runs agree" : "runs split, majority shown") : "";
+      const where = a.vuln && (a.cwe || (a.lines && a.lines.length))
+        ? `<span class="hint">${a.cwe ? esc(cweName(a.cwe)) + ". " : ""}${a.lines && a.lines.length ? "Lines " + a.lines.join(", ") + "." : ""}</span>` : "";
       return `<button type="button" class="card" data-m="${r.key}" aria-pressed="${state.m === r.key}">
-        <span class="top"><span>${SHAPE[r.key]} <b>${esc(r.name)}</b></span><span>${ok ? "[ CORRECT ]" : "[  WRONG  ]"}</span></span>
-        <span><span class="says">${a.vuln ? "VULNERABLE" : "NOT VULNERABLE"}</span> <span class="dim">${esc(extra)}</span></span>
-        ${r.explains ? `<span class="quote">"${esc(a.why)}"</span>` : ""}
-        ${a.vuln && (a.cwe || lines) ? `<span class="dim">${a.cwe ? esc(cweName(a.cwe)) + "." : ""}${lines}</span>` : ""}</button>`;
+        <span class="h"><span>${SHAPE[r.key]} ${esc(r.name)}</span><span class="chip${ok ? " ok" : ""}">${ok ? "CORRECT" : "WRONG"}</span></span>
+        <span><span class="says">${a.vuln ? "Vulnerable" : "Not vulnerable"}</span>${extra ? ` <span class="hint">· ${esc(extra)}</span>` : ""}</span>
+        ${r.explains && a.why ? `<span class="quote">"${esc(a.why)}"</span>` : ""}${where}</button>`;
     }).join("");
     $("cards").querySelectorAll(".card").forEach((b) => b.addEventListener("click", () => { state.m = b.dataset.m; render(); }));
   }
 
   function renderScore(cs) {
-    const head = `<tr><th></th>${CONDS.map((c) => `<th title="${CL[c][0]}">${CTL.has(c) ? "~" : ""}${c}</th>`).join("")}</tr>`;
+    const head = `<tr><th></th>${CONDS.map((c) => `<th title="${CL[c][0]}">${c}</th>`).join("")}</tr>`;
     const body = D.runs.map((r) => `<tr><td class="m">${SHAPE[r.key]} ${esc(r.name)}</td>${CONDS.map((c) => {
       const o = outcome(cs, r.key, c);
-      return `<td><button type="button" class="${o === "right" ? "ok" : ""}${c === state.c ? " cur" : ""}" data-c="${c}" title="${esc(r.name)} · ${CL[c][0]}">${o === "right" ? "OK" : o}</button></td>`;
+      return `<td><button type="button" class="${o === "right" ? "ok" : ""}${c === state.c ? " cur" : ""}" data-c="${c}" title="${esc(r.name)} · ${CL[c][0]}">${o === "right" ? "✓" : o}</button></td>`;
     }).join("")}</tr>`).join("");
     $("scoretable").innerHTML = head + body;
     $("scoretable").querySelectorAll("button").forEach((b) => b.addEventListener("click", () => { state.c = b.dataset.c; render(); }));
@@ -437,60 +527,56 @@ footer { display: flex; flex-direction: column; align-items: center; gap: 16px; 
 
   /* ---------- findings ---------- */
   function bars(items, max, fmt) {
-    const W = 24, lw = Math.max(...items.map((x) => x[0].length));
+    const W = 20, lw = Math.max(...items.map((x) => x[0].length));
     return `<div class="bars">${items.map(([label, v, decoy]) => {
       const n = Math.max(1, Math.round(v / max * W));
       return esc(label.padEnd(lw)) + "  " + (decoy ? "▒" : "█").repeat(n) + "░".repeat(Math.max(0, W - n)) + "  " + fmt(v);
     }).join("\n")}</div>`;
   }
-  function caseBtn(tag, label) {
-    const k = D.cases.findIndex((c) => c.tag === tag);
-    return k < 0 ? "" : `<button type="button" class="btn" data-case="${k}" style="align-self:flex-start">[ ${label} ]</button>`;
+  function caseLink(tag, label) {
+    const cs = D.cases.find((c) => c.tag === tag);
+    return cs ? `<a class="btn" href="#case-${esc(cs.pair)}" style="align-self:flex-start">${label} →</a>` : "";
   }
   function renderReveals() {
     const S = D.summary, q = S.qwen, g = S.gpt41, sp = D.same_prompt;
     const testP = (run, cmp) => (D.tests[run].find((t) => t.cmp === cmp) || {}).p_pc;
     const accs = Object.values(S).flatMap((r) => CONDS.map((c) => r[c].acc));
-    const box = (title, body, wide) => `<div class="box reveal${wide ? " wide" : ""}"><h3 class="h">${title}</h3>${body}</div>`;
+    const item = (n, title, text, vis) => `<article class="finding"><div class="txt"><span class="num">Finding ${n}</span><h2>${title}</h2>${text}</div><div class="vis">${vis}</div></article>`;
     $("reveals").innerHTML = [
-      box("1. Accuracy hid a collapse",
-        `<p>Real tool warnings left Qwen's accuracy at exactly <b>${pct(q.A.acc)}</b>, but its pair-correct rate fell from <b>${pct(q.A.pc)}</b> to <b>${pct(q.C.pc)}</b> (p = ${testP("qwen", "C vs A").toFixed(3)}, corrected). It deferred to the tools: everything was "safe" when they reported nothing, and with warnings it flagged bug and fix almost equally (47.5% vs 44.0%).</p>
-        ${bars([["accuracy, code only", q.A.acc], ["accuracy, +findings", q.C.acc], ["pairs, code only", q.A.pc], ["pairs, +findings", q.C.pc]], 0.6, (v) => pct(v))}
-        ${caseBtn("defer", "see a pair it lost")}`),
-      box("2. It copied the tools' line numbers",
-        `<p>With decoy warnings from other functions, Qwen pointed wherever the decoys pointed: on average <b>${q.Cs.dist.toFixed(1)}</b> lines from the bug, against <b>${q.A.dist.toFixed(1)}</b> with code only. Its line hits fell to zero.</p>
-        ${bars([["code only", q.A.dist], ["+real findings", q.C.dist], ["+decoy findings", q.Cs.dist, true]], 60, (v) => v.toFixed(1) + " lines")}
-        <p class="hint">Distance from the bug to the line pointed at. Lower is better. ▒ = decoy.</p>
-        ${caseBtn("copy", "see it copy a decoy")}`),
-      box("3. Context helped no model",
-        `<p>Surrounding code made prompts ~40% longer and improved no model. For Qwen, real context beat the decoy (<b>${pct(q.B.pc)}</b> vs <b>${pct(q.Bp.pc)}</b>, p = ${testP("qwen", "B vs Bp").toFixed(3)}) yet still did not beat code only (<b>${pct(q.A.pc)}</b>): any extra text hurt, and relevant text only made up the loss.</p>
-        ${bars([["code only", q.A.pc], ["+real context", q.B.pc], ["+decoy context", q.Bp.pc, true]], 0.25, (v) => pct(v))}
-        ${caseBtn("placebo", "see real vs decoy context")}`),
-      box("4. Findings helped one model, once",
-        `<p>Only GPT-4.1 gained: pairs correct <b>${pct(g.A.pc)}</b> → <b>${pct(g.C.pc)}</b> (p = ${testP("gpt41", "C vs A").toFixed(3)}, corrected). That is a single run, and GPT-4.1 changed its answer on <b>${pct(sp.gpt41.changed / sp.gpt41.n)}</b> of prompts it saw twice word for word, even at temperature 0.</p>
-        ${bars([["code only", g.A.pc], ["+real findings", g.C.pc], ["+decoy findings", g.Cs.pc, true]], 0.25, (v) => pct(v))}
-        ${caseBtn("gain", "see a pair findings fixed")}`),
-      box("0. The baseline: near chance",
-        `<p>Across all models and conditions, accuracy ran from <b>${pct(Math.min(...accs))}</b> to <b>${pct(Math.max(...accs))}</b>, and no model reached the 22.7% pair-correct rate of random guessing. The models fail in opposite directions: GPT-4.1 flagged both versions of <b>${pct(g.A.pv)}</b> of pairs, while Qwen passed both versions of <b>${pct(q.A.pb)}</b>. This matches what Ding et al. reported on PrimeVul, so the framework's baseline behaves as expected.</p>
-        ${caseBtn("same", "see a typical pair")}`, true),
+      item(1, "With code alone, every model was near chance",
+        `<p>Accuracy ranged from <b>${pct(Math.min(...accs))}</b> to <b>${pct(Math.max(...accs))}</b>, and no model beat the 22.7% that random guessing gets on pairs. GPT-4.1 tends to flag both versions; Qwen tends to pass both. This matches earlier work on PrimeVul.</p>`,
+        bars([["GPT-4.1 flags both", g.A.pv], ["Qwen passes both", q.A.pb], ["GPT-4.1 pair correct", g.A.pc], ["Qwen pair correct", q.A.pc]], 0.8, (v) => pct(v)) +
+        caseLink("same", "See a typical pair")),
+      item(2, "Accuracy hid a collapse",
+        `<p>Real tool warnings left Qwen's accuracy at exactly <b>${pct(q.A.acc)}</b>, but its pairs correct fell from <b>${pct(q.A.pc)}</b> to <b>${pct(q.C.pc)}</b> (p = ${testP("qwen", "C vs A").toFixed(3)}). It followed the tools: no warnings meant "safe", and with warnings it flagged the bug and the fix almost equally.</p>`,
+        bars([["accuracy, code only", q.A.acc], ["accuracy, + warnings", q.C.acc], ["pairs, code only", q.A.pc], ["pairs, + warnings", q.C.pc]], 0.6, (v) => pct(v)) +
+        caseLink("defer", "See a pair it lost")),
+      item(3, "It copied the tools' line numbers",
+        `<p>Given decoy warnings, Qwen pointed wherever the decoys pointed: on average <b>${q.Cs.dist.toFixed(1)}</b> lines away from the bug, against <b>${q.A.dist.toFixed(1)}</b> with code only.</p>`,
+        bars([["code only", q.A.dist], ["+ real warnings", q.C.dist], ["+ decoy warnings", q.Cs.dist, true]], 60, (v) => v.toFixed(1) + " lines") +
+        `<p class="hint">Distance from the bug to the line the model pointed at. Lower is better. ▒ = decoy.</p>` + caseLink("copy", "See it copy a decoy")),
+      item(4, "Surrounding code helped no model",
+        `<p>It made prompts about 40% longer and improved no model. For Qwen, real code beat the decoy (<b>${pct(q.B.pc)}</b> vs <b>${pct(q.Bp.pc)}</b>, p = ${testP("qwen", "B vs Bp").toFixed(3)}) but still did not beat code only (<b>${pct(q.A.pc)}</b>). Extra text hurt; relevant text only made up the loss.</p>`,
+        bars([["code only", q.A.pc], ["+ real code", q.B.pc], ["+ decoy code", q.Bp.pc, true]], 0.25, (v) => pct(v)) +
+        caseLink("placebo", "See real vs decoy code")),
+      item(5, "Tool warnings helped one model, once",
+        `<p>Only GPT-4.1 improved: pairs correct went from <b>${pct(g.A.pc)}</b> to <b>${pct(g.C.pc)}</b> (p = ${testP("gpt41", "C vs A").toFixed(3)}). That is one run, and GPT-4.1 changed its answer on <b>${pct(sp.gpt41.changed / sp.gpt41.n)}</b> of prompts it saw twice word for word.</p>`,
+        bars([["code only", g.A.pc], ["+ real warnings", g.C.pc], ["+ decoy warnings", g.Cs.pc, true]], 0.25, (v) => pct(v)) +
+        caseLink("gain", "See a pair the warnings fixed")),
     ].join("");
-    $("reveals").querySelectorAll("[data-case]").forEach((b) => b.addEventListener("click", () => {
-      goCase(+b.dataset.case, true);
-      $("explore").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
-    }));
   }
 
-  /* ---------- chart: monochrome, series told apart by marker shape ---------- */
+  /* ---------- chart ---------- */
   function wilson(p, n) {
     const z = 1.96, d = 1 + z * z / n, c = (p + z * z / (2 * n)) / d, h = z * Math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / d;
     return [Math.max(0, c - h), Math.min(1, c + h)];
   }
   function marker(key, x, y) {
-    const s = 5.5;
-    if (key === "qwen") return `<circle cx="${x}" cy="${y}" r="${s}" fill="var(--ink)" stroke="var(--paper)" stroke-width="1.5"/>`;
-    if (key === "mini07") return `<rect x="${x - s}" y="${y - s}" width="${2 * s}" height="${2 * s}" fill="var(--ink)" stroke="var(--paper)" stroke-width="1.5"/>`;
-    if (key === "mini0") return `<path d="M${x} ${y - s - 1}L${x + s + 1} ${y + s}L${x - s - 1} ${y + s}Z" fill="var(--ink)" stroke="var(--paper)" stroke-width="1.5"/>`;
-    return `<path d="M${x} ${y - s - 1.5}L${x + s + 1.5} ${y}L${x} ${y + s + 1.5}L${x - s - 1.5} ${y}Z" fill="var(--ink)" stroke="var(--paper)" stroke-width="1.5"/>`;
+    const s = 5.5, st = `fill="var(--fg)" stroke="var(--bg)" stroke-width="1.5"`;
+    if (key === "qwen") return `<circle cx="${x}" cy="${y}" r="${s}" ${st}/>`;
+    if (key === "mini07") return `<rect x="${x - s}" y="${y - s}" width="${2 * s}" height="${2 * s}" ${st}/>`;
+    if (key === "mini0") return `<path d="M${x} ${y - s - 1}L${x + s + 1} ${y + s}L${x - s - 1} ${y + s}Z" ${st}/>`;
+    return `<path d="M${x} ${y - s - 1.5}L${x + s + 1.5} ${y}L${x} ${y + s + 1.5}L${x - s - 1.5} ${y}Z" ${st}/>`;
   }
   function renderChart() {
     const k = state.metric, n = k === "pc" ? 250 : 500;
@@ -498,33 +584,33 @@ footer { display: flex; flex-direction: column; align-items: center; gap: 16px; 
     const W = 900, H = 320, L = 50, R = 14, T = 14, B = 50, iw = W - L - R, ih = H - T - B;
     const y = (v) => T + ih - (v - ymin) / (ymax - ymin) * ih;
     const gw = iw / CONDS.length;
-    let s = `<defs><pattern id="dith" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="1" height="1" fill="var(--ink)" opacity="0.5"/><rect x="2" y="2" width="1" height="1" fill="var(--ink)" opacity="0.5"/></pattern></defs>`;
-    CONDS.forEach((c, ci) => { if (CTL.has(c)) s += `<rect x="${L + gw * ci + 2}" y="${T}" width="${gw - 4}" height="${ih}" fill="url(#dith)"/>`; });
+    let s = "";
+    CONDS.forEach((c, ci) => { if (CTL.has(c)) s += `<rect x="${L + gw * ci + 2}" y="${T}" width="${gw - 4}" height="${ih}" fill="var(--soft)"/>`; });
     for (let t = ymin; t <= ymax + 1e-9; t += 0.05) {
-      s += `<line x1="${L}" x2="${W - R}" y1="${y(t)}" y2="${y(t)}" stroke="var(--ink)" stroke-width="0.5" stroke-dasharray="1 3"/>`;
+      s += `<line x1="${L}" x2="${W - R}" y1="${y(t)}" y2="${y(t)}" stroke="var(--faint)" stroke-width="1"/>`;
       s += `<text x="${L - 8}" y="${y(t) + 4}" text-anchor="end" font-size="11" fill="var(--dim)">${Math.round(t * 100)}%</text>`;
     }
-    s += `<line x1="${L}" x2="${W - R}" y1="${y(ref)}" y2="${y(ref)}" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="6 4"/>`;
-    s += `<text x="${W - R}" y="${y(ref) - 6}" text-anchor="end" font-size="11" fill="var(--ink)">${k === "pc" ? "random guessing 22.7%" : "coin flip 50%"}</text>`;
-    s += `<line x1="${L}" x2="${W - R}" y1="${T + ih}" y2="${T + ih}" stroke="var(--ink)" stroke-width="1"/>`;
+    s += `<line x1="${L}" x2="${W - R}" y1="${y(ref)}" y2="${y(ref)}" stroke="var(--fg)" stroke-width="1.5" stroke-dasharray="6 4"/>`;
+    s += `<text x="${W - R}" y="${y(ref) - 6}" text-anchor="end" font-size="11" fill="var(--fg)">${k === "pc" ? "random guessing 22.7%" : "coin flip 50%"}</text>`;
+    s += `<line x1="${L}" x2="${W - R}" y1="${T + ih}" y2="${T + ih}" stroke="var(--fg)" stroke-width="1"/>`;
     CONDS.forEach((c, ci) => {
       const gx = L + gw * ci;
-      s += `<text x="${gx + gw / 2}" y="${H - B + 19}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">${CTL.has(c) ? "~" : ""}${c}</text>`;
+      s += `<text x="${gx + gw / 2}" y="${H - B + 19}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--fg)">${c}</text>`;
       s += `<text x="${gx + gw / 2}" y="${H - B + 35}" text-anchor="middle" font-size="11" fill="var(--dim)">${CL[c][0]}</text>`;
       D.runs.forEach((r, ri) => {
         const v = D.summary[r.key][c][k], [lo, hi] = wilson(v, n), x = gx + gw * (0.2 + ri * 0.2);
         s += `<g data-tip="${esc(r.name)} · ${c} ${CL[c][0]}<br>${pct(v)} ${k === "pc" ? "pairs correct" : "accuracy"} (95% CI ${pct(lo)}–${pct(hi)})">` +
-          `<line x1="${x}" x2="${x}" y1="${y(hi)}" y2="${y(lo)}" stroke="var(--ink)" stroke-width="1.5"/>` +
-          `<line x1="${x - 4}" x2="${x + 4}" y1="${y(hi)}" y2="${y(hi)}" stroke="var(--ink)" stroke-width="1.5"/>` +
-          `<line x1="${x - 4}" x2="${x + 4}" y1="${y(lo)}" y2="${y(lo)}" stroke="var(--ink)" stroke-width="1.5"/>` +
+          `<line x1="${x}" x2="${x}" y1="${y(hi)}" y2="${y(lo)}" stroke="var(--fg)" stroke-width="1.5"/>` +
+          `<line x1="${x - 4}" x2="${x + 4}" y1="${y(hi)}" y2="${y(hi)}" stroke="var(--fg)" stroke-width="1.5"/>` +
+          `<line x1="${x - 4}" x2="${x + 4}" y1="${y(lo)}" y2="${y(lo)}" stroke="var(--fg)" stroke-width="1.5"/>` +
           marker(r.key, x, y(v)) +
           `<rect x="${x - 10}" y="${y(hi) - 6}" width="20" height="${y(lo) - y(hi) + 12}" fill="transparent"/></g>`;
       });
     });
-    $("chart").innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${k === "pc" ? "Pair-correct rate" : "Accuracy"} by condition and model, with 95% confidence intervals">${s}</svg>`;
+    $("chart").innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${k === "pc" ? "Pairs correct" : "Accuracy"} by prompt and model, with 95% confidence intervals">${s}</svg>`;
     $("chartnote").textContent = k === "pc"
-      ? "Share of 250 pairs with the bug flagged and the fix passed, 95% Wilson intervals. Dithered columns (~) are the decoy controls. Every point is below random guessing."
-      : "Share of 500 functions judged correctly, 95% Wilson intervals. Accuracy barely moves between conditions, which is why it hides what pair scoring shows.";
+      ? "Share of 250 pairs with the bug flagged and the fix passed, with 95% intervals. Shaded columns are the decoy controls. Every point is below random guessing."
+      : "Share of 500 functions judged correctly, with 95% intervals. Accuracy barely moves between prompts, which is why it hides what pair scoring shows.";
     document.querySelectorAll("#metricseg .btn").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.k === k)));
   }
 
@@ -534,17 +620,17 @@ footer { display: flex; flex-direction: column; align-items: center; gap: 16px; 
       const m = D.summary[r.key][c];
       return `<tr><td>${esc(r.name)}</td><td>${c} ${CL[c][0]}</td><td>${pct(m.pc)}</td><td>${pct(m.pv)}</td><td>${pct(m.pb)}</td><td>${pct(m.pr)}</td><td>${pct(m.acc)}</td><td>${m.mcc.toFixed(3)}</td><td>${pct(m.recall)}</td><td>${pct(m.fpr)}</td></tr>`;
     }));
-    $("datatable").innerHTML = `<table class="data"><tr><th>Model</th><th>Condition</th><th>P-C</th><th>P-V</th><th>P-B</th><th>P-R</th><th>Acc.</th><th>MCC</th><th>Recall</th><th>FPR</th></tr>${rows.join("")}</table>`;
+    $("datatable").innerHTML = `<table class="data"><tr><th>Model</th><th>Prompt</th><th>Pair correct</th><th>Both vuln.</th><th>Both safe</th><th>Reversed</th><th>Acc.</th><th>MCC</th><th>Recall</th><th>FPR</th></tr>${rows.join("")}</table>`;
     const sg = (x) => (x >= 0 ? "+" : "") + (x * 100).toFixed(1);
     const trs = D.runs.flatMap((r) => D.tests[r.key].map((t) =>
       `<tr><td>${esc(r.name)}</td><td>${esc(t.cmp)}</td><td>${sg(t.acc)} [${sg(t.lo)}, ${sg(t.hi)}]</td><td>${t.p_acc == null ? "" : t.p_acc.toFixed(3)}</td><td>${t.pc == null ? "" : sg(t.pc)}</td><td>${t.p_pc == null ? "" : t.p_pc.toFixed(3)}</td></tr>`));
-    $("teststable").innerHTML = `<table class="data"><tr><th>Model</th><th>Comparison</th><th>Acc. change, pts [95% CI]</th><th>p</th><th>P-C change, pts</th><th>p</th></tr>${trs.join("")}</table>
-      <p class="hint">Exact McNemar tests on paired correctness, Holm-corrected. CIs from 2,000 pair-bootstrap resamples.</p>`;
+    $("teststable").innerHTML = `<table class="data"><tr><th>Model</th><th>Comparison</th><th>Acc. change, pts [95% CI]</th><th>p</th><th>Pair-correct change, pts</th><th>p</th></tr>${trs.join("")}</table>
+      <p class="hint">Exact McNemar tests on paired correctness, Holm-corrected. Intervals from 2,000 pair-bootstrap resamples.</p>`;
   }
 
   function setup() {
-    $("condseg").innerHTML = CONDS.map((c) => `<button type="button" data-c="${c}" class="btn${CTL.has(c) ? " ctl" : ""}" aria-pressed="false">${c} ${CL[c][0]}<small>${CL[c][1]}</small></button>`).join("");
-    $("casesel").innerHTML = D.cases.map((c, k) => `<option value="${k}">${String(k + 1).padStart(2, "0")}. ${esc(c.tag_title)} :: ${esc(c.project)}</option>`).join("");
+    $("condseg").innerHTML = CONDS.map((c) => `<button type="button" data-c="${c}" class="btn" aria-pressed="false" title="${esc(CL[c][1])}">${c} · ${CL[c][0]}</button>`).join("");
+    $("casesel").innerHTML = D.cases.map((c, k) => `<option value="${k}">${k + 1}. ${esc(c.tag_title)} (${esc(c.project)})</option>`).join("");
     $("casesel").addEventListener("change", (e) => goCase(+e.target.value, true));
     $("prev").addEventListener("click", () => goCase(state.i - 1, true));
     $("next").addEventListener("click", () => goCase(state.i + 1, true));
@@ -561,15 +647,15 @@ footer { display: flex; flex-direction: column; align-items: center; gap: 16px; 
       tip.style.top = (e.clientY + 14) + "px";
     });
     $("chart").addEventListener("mouseleave", () => { tip.hidden = true; });
-    const h = location.hash.replace("#case-", "");
-    const k = D.cases.findIndex((c) => c.pair === h);
-    goCase(k >= 0 ? k : 0, true);
+    goCase(0, true);
     renderReveals();
     renderTables();
     renderChart();
+    route();
   }
 
-  drawLogo();
+  window.addEventListener("hashchange", route);
+  route();
   let rt;
   window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(drawLogo, 150); });
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change", drawLogo);
@@ -579,7 +665,8 @@ footer { display: flex; flex-direction: column; align-items: center; gap: 16px; 
     .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
     .then((d) => { D = d; setup(); })
     .catch(() => {
-      $("status").textContent = "Could not load cases.json. If you opened this file directly, run python -m http.server in the demo folder and open http://localhost:8000.";
+      $("status").textContent = "Could not load the case data. If you opened this file directly, run python -m http.server in the demo folder and open http://localhost:8000.";
+      $("reveals").innerHTML = `<p class="dim">Could not load the case data.</p>`;
     });
 })();
 </script>
