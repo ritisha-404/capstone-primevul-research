@@ -75,6 +75,7 @@ details > summary { cursor: pointer; font: 14px var(--mono); }
 /* home */
 .logo { display: flex; justify-content: center; }
 .logo canvas { display: block; max-width: 100%; image-rendering: pixelated; }
+.by { font: 14px var(--mono); color: var(--dim); }
 .lead { font-size: 19px; line-height: 1.55; max-width: 62ch; }
 .facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid var(--line); }
 .facts div { padding: 14px 16px; border-left: 1px solid var(--line); display: flex; flex-direction: column; gap: 2px; }
@@ -193,6 +194,7 @@ footer b { color: var(--fg); }
     <header>
       <h1>Does giving an AI more information help it find security bugs?</h1>
       <p class="lead">AI models that look for security bugs are often given extra material: the code around a function, or warnings from analysis tools. Most people assume this helps. This study tested it with controls, and in most cases it did not.</p>
+      <p class="by">Ritisha Kaushik, Sujal Ingale, Prachi Gaud and Kripa Goenka · MIT-WPU</p>
     </header>
     <div class="facts">
       <div><b>250</b><span>real bugs, each with its fix</span></div>
@@ -344,7 +346,7 @@ footer b { color: var(--fg); }
 </main>
 
 <footer class="in">
-  <p><b>Isolating What Helps</b>: A Controlled Evaluation Framework for Program Context and Static Analysis Evidence in LLM-Based Vulnerability Detection. MIT-WPU.</p>
+  <p><b>Isolating What Helps</b>: A Controlled Evaluation Framework for Program Context and Static Analysis Evidence in LLM-Based Vulnerability Detection. By Ritisha Kaushik, Sujal Ingale, Prachi Gaud and Kripa Goenka, MIT-WPU.</p>
   <p>Acknowledgements: thanks to Ding et al. for the PrimeVul dataset, to the authors of Cppcheck, Flawfinder, Semgrep and Tree-sitter, and to everyone who reviewed this work.</p>
 </footer>
 </div>

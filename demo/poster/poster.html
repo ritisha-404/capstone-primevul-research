@@ -11,7 +11,7 @@
 * { box-sizing: border-box; }
 html, body { margin: 0; background: #fff; color: var(--ink); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 body { font: 8.6pt/1.4 var(--sans); }
-.page { width: 210mm; height: 297mm; padding: 8mm 12mm 7mm; display: flex; flex-direction: column; gap: 3mm; overflow: hidden; }
+.page { width: 210mm; height: 297mm; padding: 7.5mm 12mm 6.5mm; display: flex; flex-direction: column; gap: 3mm; overflow: hidden; }
 h2, h3, p { margin: 0; }
 h2 { font: 700 9pt var(--mono); letter-spacing: 0.12em; text-transform: uppercase; display: flex; align-items: center; gap: 2mm; }
 h2::after { content: ""; flex: 1; border-top: 1px solid var(--ink); }
@@ -23,6 +23,7 @@ b { font-weight: 600; }
 header { display: flex; flex-direction: column; align-items: center; gap: 1.8mm; text-align: center; }
 #logo { display: block; image-rendering: pixelated; }
 .sub { font: 700 10pt/1.35 var(--mono); max-width: 165mm; }
+.authors { font: 700 9.5pt var(--sans); letter-spacing: 0.02em; }
 .who { font: 8.5pt var(--mono); color: var(--dim); letter-spacing: 0.04em; }
 
 .qa { display: grid; grid-template-columns: 1fr 1fr; border: 1.2px solid var(--ink); }
@@ -69,6 +70,7 @@ footer { margin-top: auto; display: grid; grid-template-columns: 1fr auto; gap: 
   <header>
     <canvas id="logo" width="10" height="10" aria-label="Isolating What Helps"></canvas>
     <p class="sub">A Controlled Evaluation Framework for Program Context and Static Analysis Evidence in LLM-Based Vulnerability Detection</p>
+    <p class="authors">Ritisha Kaushik · Sujal Ingale · Prachi Gaud · Kripa Goenka</p>
     <p class="who">MIT-WPU &nbsp;·&nbsp; PrimeVul &nbsp;·&nbsp; Qwen2.5-Coder 7B · GPT-4.1 mini · GPT-4.1</p>
   </header>
 
@@ -162,7 +164,7 @@ function marker(k, x, y) {
   return `<path d="M${x} ${y - s - 1.5}L${x + s + 1.5} ${y}L${x} ${y + s + 1.5}L${x - s - 1.5} ${y}Z" ${st}/>`;
 }
 (function chart() {
-  const W = 700, H = 158, L = 36, R = 6, T = 8, B = 36, iw = W - L - R, ih = H - T - B, ymax = 0.3;
+  const W = 700, H = 146, L = 36, R = 6, T = 8, B = 36, iw = W - L - R, ih = H - T - B, ymax = 0.3;
   const y = (v) => T + ih - v / ymax * ih, gw = iw / CONDS.length;
   let s = "";
   CONDS.forEach((c, i) => { if (c === "Bp" || c === "Cs") s += `<rect x="${L + gw * i + 2}" y="${T}" width="${gw - 4}" height="${ih}" fill="#f0f0f0"/>`; });
