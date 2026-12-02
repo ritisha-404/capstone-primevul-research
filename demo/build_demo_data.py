@@ -165,7 +165,10 @@ def main():
         if any((s["id"], c) not in ans[m] for m in ans for s in (v, f) for c in CONDS):
             continue
         pv, pf = prepared[v["id"]], prepared[f["id"]]
-        size = len(a) + len(b)
+        # prefer pairs where the extra information exists, so conditions B-D have something to show
+        missing = sum(not pr.get("context_text") for pr in (pv, pf)) + sum(not pr.get("findings") for pr in (pv, pf))
+        has_findings = bool(pv.get("findings") or pf.get("findings"))
+        size = (missing, len(a) + len(b))
 
         # 1. qwen repeats the line numbers of shuffled (unrelated) warnings
         for s, pr in ((v, pv), (f, pf)):
@@ -175,10 +178,10 @@ def main():
                 stories["copy"].append((size, pid, s["version"], q["lines"][0]))
                 break
         # 2. qwen right with code only, wrong once real warnings are added (accuracy can't see this)
-        if right("qwen", v, f, "A") and not right("qwen", v, f, "C"):
+        if right("qwen", v, f, "A") and not right("qwen", v, f, "C") and has_findings:
             stories["defer"].append((size, pid, None, None))
         # 3. gpt-4.1 helped by real warnings but not by shuffled ones
-        if not right("gpt41", v, f, "A") and right("gpt41", v, f, "C") and not right("gpt41", v, f, "Cs"):
+        if not right("gpt41", v, f, "A") and right("gpt41", v, f, "C") and not right("gpt41", v, f, "Cs") and has_findings:
             stories["gain"].append((size, pid, None, None))
         # 4. qwen: real context right, placebo context wrong
         if right("qwen", v, f, "B") and not right("qwen", v, f, "Bp") and pv.get("context_text"):

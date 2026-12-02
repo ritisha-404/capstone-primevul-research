@@ -382,19 +382,31 @@ footer { display: flex; flex-direction: column; align-items: center; gap: 16px; 
       (fMode ? `<span>${fMode === "decoy" ? "~ decoy warning" : "! tool warning"}</span>` : "");
 
     const ctxText = ctxMode === "real" ? side.context : ctxMode === "decoy" ? side.placebo : "";
-    const ctxBody = !ctxMode ? `<p class="dim">Not in this prompt.</p>`
-      : ctxText ? `<details><summary>[ ${ctxMode === "decoy" ? "decoy code the model saw, unrelated" : "code from the same file the model saw"} ]</summary><pre class="ctx">${esc(ctxText)}</pre></details>`
-      : `<p class="dim">No surrounding code could be retrieved; the section was left empty.</p>`;
-    const fBody = !fMode ? `<p class="dim">Not in this prompt.</p>`
-      : warns.length ? `<ul class="fl">${warns.map((f) => `<li>${fMode === "decoy" ? "~" : "!"} [${esc(f.tool)}] line ${esc(f.line)}: ${esc(f.msg)}</li>`).join("")}</ul>`
-      : `<p class="dim">The tools reported nothing, and the prompt said so.</p>`;
-    const tag = (m) => m === "real" ? "[REAL]" : m === "decoy" ? "[DECOY]" : "[NOT INCLUDED]";
+    let ctxTag = ctxMode === "real" ? "[REAL]" : "[DECOY]", ctxBody;
+    if (ctxText) {
+      ctxBody = `<p class="hint">${ctxMode === "decoy" ? "Code from an unrelated project, cut to the same length as the real surrounding code. Tests whether the model reads the content or just reacts to a longer prompt." : "Definitions this function uses (macros, types, globals, the functions it calls and that call it), taken from the same file."}</p>
+        <details><summary>[ show the code the model saw ]</summary><pre class="ctx">${esc(ctxText)}</pre></details>`;
+    } else if (ctxMode) {
+      ctxTag = "[EMPTY]";
+      ctxBody = `<p class="dim">${ctxMode === "decoy" ? "No real surrounding code was found for this function, so there was nothing to replace with a decoy. The prompt was the same as in B." : "No surrounding code could be found for this function, and the prompt said so."}</p>`;
+    }
+    let fTag = fMode === "real" ? "[REAL]" : "[DECOY]", fBody;
+    if (warns.length) {
+      fBody = `<p class="hint">${fMode === "decoy" ? "Warnings taken from other functions, as many as this function really has, with line numbers moved into its range. Tests whether the model reads what the warnings say." : "What Cppcheck and Flawfinder flagged in this function. Tools like these raise many false alarms and miss real bugs."}</p>
+        <ul class="fl">${warns.map((f) => `<li>${fMode === "decoy" ? "~" : "!"} [${esc(f.tool)}] line ${esc(f.line)}: ${esc(f.msg)}</li>`).join("")}</ul>`;
+    } else if (fMode) {
+      fTag = "[EMPTY]";
+      fBody = `<p class="dim">${fMode === "decoy" ? "The tools found nothing in this function, so there were no warnings to swap for decoys. The prompt said the tools reported nothing, the same as in C." : "The tools found nothing in this function, and the prompt said so."}</p>`;
+    }
+    const left = [!ctxMode && "surrounding code", !fMode && "analysis tool warnings"].filter(Boolean);
+    const box = (title, tag, body) => `<div class="box"><div class="box-h"><span>${title}</span><span class="tag">${tag}</span></div><div class="box-b">${body}</div></div>`;
 
     $("prompt").innerHTML =
       `<div class="box"><div class="box-h"><span>Function under review: <b>${esc(cs.func)}()</b></span><span class="tag">[SAME IN EVERY CONDITION]</span></div>
         <div class="keys">${keys}</div><div class="code"><table>${rows}</table></div></div>` +
-      `<div class="box"><div class="box-h"><span>Surrounding code</span><span class="tag">${tag(ctxMode)}</span></div><div class="box-b">${ctxBody}</div></div>` +
-      `<div class="box"><div class="box-h"><span>Analysis tool warnings</span><span class="tag">${tag(fMode)}</span></div><div class="box-b">${fBody}</div></div>`;
+      (ctxMode ? box("Surrounding code", ctxTag, ctxBody) : "") +
+      (fMode ? box("Analysis tool warnings", fTag, fBody) : "") +
+      (left.length ? `<p class="hint">Not in this prompt: ${left.join(" or ")}.${state.c === "A" ? " Condition A shows the function alone." : ""}</p>` : "");
   }
 
   function renderCards(side) {
