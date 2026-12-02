@@ -361,6 +361,7 @@ footer { font-size: 0.82rem; color: var(--muted); border-top: 1px solid var(--li
   <footer>
     <p><b>Isolating What Helps: A Controlled Evaluation Framework for Program Context and Static Analysis Evidence in LLM-Based Vulnerability Detection.</b> BTech capstone, MIT-WPU.</p>
     <p>500 functions (250 vulnerable/patched pairs) from the PrimeVul paired test split, stratified by bug type. Context: Tree-sitter, from the same file, up to 1,500 tokens. Warnings: Cppcheck 2.13.0, Flawfinder 2.0.20 and Semgrep 1.184.0 (Semgrep reported nothing inside any sampled function). Qwen2.5-Coder 7B ran three times at temperature 0.7 with a majority vote; the GPT models ran once per condition, so their single-run differences of a few points should be read with caution. Qwen's written explanations were not kept.</p>
+    <p><b>Try it on your own code:</b> the repository's <code>demo/app.py</code> runs this same pipeline on any C/C++ function from a GitHub fix commit, a GitHub file or pasted code, on your own computer (see <code>demo/README.md</code>).</p>
   </footer>
 </div>
 <div id="tip" hidden></div>

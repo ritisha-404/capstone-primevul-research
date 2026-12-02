@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Try It On Your Code</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: one input card, then a condition × version grid; clicking a cell opens exactly what that prompt contained. */
+:root {
+  --bg: #f4f5f8; --surface: #ffffff; --sunk: #eef0f4; --fg: #161a22; --muted: #586071; --line: #dbdfe7;
+  --accent: #2346c4; --accent-soft: #e5eafb;
+  --pick-bg: #fff3cf; --pick-mark: #a87300; --decoy: #7a3fc4; --decoy-bg: #f1e9fb;
+  --good: #11751f; --good-bg: #e2f3e4; --bad: #c12b2c; --bad-bg: #fbe6e6; --warn-bg: #fff3d6; --warn: #8a5a00;
+  --font: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0f1219; --surface: #171b24; --sunk: #1d222d; --fg: #e7eaf0; --muted: #9ba3b3; --line: #2b313d;
+    --accent: #8aa2ff; --accent-soft: #212b48; --pick-bg: #3a2f10; --pick-mark: #f2c14e; --decoy: #c6a2ff; --decoy-bg: #2c2140;
+    --good: #5fd474; --good-bg: #17301c; --bad: #ff8080; --bad-bg: #3a1c1d; --warn-bg: #3a2f10; --warn: #f2c14e;
+    color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.55 var(--font); }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 28px max(16px, env(safe-area-inset-left, 0px)) 64px; display: flex; flex-direction: column; gap: 24px; }
+h1, h2, h3 { margin: 0; line-height: 1.2; text-wrap: balance; }
+h1 { font-size: clamp(1.9rem, 4vw, 2.5rem); }
+h2 { font-size: 1.3rem; }
+h3 { font-size: 1rem; }
+p { margin: 0; }
+a { color: var(--accent); }
+code { font-family: var(--mono); font-size: 0.9em; }
+.eyebrow { font: 600 0.72rem/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.lede { max-width: 72ch; color: var(--muted); font-size: 1.03rem; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+header { display: flex; flex-direction: column; gap: 10px; }
+.status { display: flex; flex-wrap: wrap; gap: 6px; }
+.pill { font-size: 0.78rem; padding: 2px 9px; border-radius: 999px; background: var(--sunk); color: var(--muted); }
+.pill.ok { background: var(--good-bg); color: var(--good); }
+.pill.no { background: var(--warn-bg); color: var(--warn); }
+
+.input { padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+.tabs { display: flex; gap: 4px; background: var(--sunk); padding: 4px; border-radius: 8px; flex-wrap: wrap; }
+.tabs button { flex: 1 1 160px; border: 0; background: transparent; padding: 8px 10px; border-radius: 6px; text-align: left; line-height: 1.25; }
+.tabs button small { display: block; font-size: 0.74rem; color: var(--muted); }
+.tabs button[aria-pressed="true"] { background: var(--surface); box-shadow: 0 0 0 1px var(--accent); }
+.row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.row > * { min-width: 0; }
+input[type=text], select, textarea { background: var(--sunk); border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; }
+input[type=text] { flex: 1 1 380px; font-family: var(--mono); font-size: 0.86rem; }
+select { flex: 1 1 220px; }
+textarea { width: 100%; min-height: 200px; font: 12.5px/1.5 var(--mono); resize: vertical; }
+.btn { border: 1px solid var(--line); background: var(--sunk); border-radius: 6px; padding: 8px 14px; }
+.btn:hover { border-color: var(--accent); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--surface); font-weight: 600; }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+label.f { display: flex; flex-direction: column; gap: 4px; font-size: 0.82rem; color: var(--muted); flex: 1 1 220px; }
+label.f select { flex: none; width: 100%; font-size: 0.95rem; color: var(--fg); }
+.examples { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 0.84rem; color: var(--muted); }
+.examples button { border: 1px dashed var(--line); background: transparent; border-radius: 6px; padding: 3px 8px; font-size: 0.82rem; }
+.examples button:hover { border-color: var(--accent); color: var(--accent); }
+.msg { font-size: 0.9rem; padding: 10px 12px; border-radius: 8px; }
+.msg.err { background: var(--bad-bg); color: var(--bad); }
+.msg.info { background: var(--accent-soft); }
+.note { font-size: 0.84rem; color: var(--muted); }
+
+.results { display: flex; flex-direction: column; gap: 14px; }
+.grid { overflow-x: auto; }
+.grid table { border-collapse: separate; border-spacing: 4px; width: 100%; }
+.grid th { font-size: 0.78rem; color: var(--muted); text-align: left; font-weight: 600; padding: 2px 4px; }
+.grid td.c { font: 600 0.84rem var(--mono); white-space: nowrap; padding-right: 6px; }
+.grid td.c small { display: block; font: 400 0.74rem var(--font); color: var(--muted); }
+.grid tr.ctl td.c { color: var(--decoy); }
+.cell { width: 100%; min-width: 150px; text-align: left; border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: 7px 9px; display: flex; flex-direction: column; gap: 2px; }
+.cell:hover { border-color: var(--muted); }
+.cell[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--pick-mark); border-color: var(--pick-mark); }
+.cell b { font-size: 0.95rem; }
+.cell span { font-size: 0.76rem; color: var(--muted); }
+.cell.v b { color: var(--bad); }
+.cell.s b { color: var(--good); }
+.pair { font-size: 0.8rem; font-weight: 600; padding: 6px 8px; border-radius: 6px; text-align: center; white-space: nowrap; }
+.pair.ok { background: var(--good-bg); color: var(--good); }
+.pair.other { background: var(--sunk); color: var(--muted); }
+
+.detail { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+.col { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.bh { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px 10px; padding: 10px 14px; border-bottom: 1px solid var(--line); font-weight: 600; font-size: 0.9rem; }
+.badge { font: 600 0.7rem var(--mono); text-transform: uppercase; letter-spacing: 0.04em; padding: 2px 7px; border-radius: 4px; background: var(--sunk); color: var(--muted); }
+.badge.real { background: var(--accent-soft); color: var(--accent); }
+.badge.decoy { background: var(--decoy-bg); color: var(--decoy); }
+.bb { padding: 10px 14px 12px; font-size: 0.9rem; display: flex; flex-direction: column; gap: 8px; }
+.code { overflow-x: auto; font: 12.5px/1.6 var(--mono); padding: 6px 0; max-height: 520px; overflow-y: auto; }
+.code table { border-collapse: collapse; min-width: 100%; }
+.code td { padding: 0; white-space: pre; vertical-align: top; }
+.code .ln { width: 1%; text-align: right; color: var(--muted); padding: 0 10px 0 12px; user-select: none; }
+.code .gut { width: 22px; text-align: center; }
+.code .src { padding-right: 16px; }
+.code tr.pick .src { box-shadow: inset 3px 0 0 var(--pick-mark); }
+.code tr.pick .ln { background: var(--pick-bg); color: var(--fg); }
+.wm { display: inline-block; width: 16px; height: 16px; border-radius: 50%; font: 700 11px/16px var(--font); background: var(--accent-soft); color: var(--accent); cursor: help; }
+.wm.decoy { background: var(--decoy-bg); color: var(--decoy); }
+.findings { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 5px; }
+.findings li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px; }
+.tool { font: 500 0.74rem var(--mono); background: var(--sunk); border-radius: 4px; padding: 1px 6px; height: fit-content; }
+details summary { cursor: pointer; font-weight: 500; }
+pre.box { margin: 8px 0 0; max-height: 320px; overflow: auto; background: var(--sunk); border-radius: 6px; padding: 10px; font: 12px/1.5 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.answer { padding: 14px; display: flex; flex-direction: column; gap: 8px; }
+.answer .says { font-size: 1.15rem; font-weight: 700; }
+.why { border-left: 2px solid var(--line); padding-left: 10px; font-size: 0.9rem; }
+.muted { color: var(--muted); }
+.spinner { display: inline-block; width: 14px; height: 14px; border: 2px solid var(--line); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.8s linear infinite; vertical-align: -2px; margin-right: 6px; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 3s; } }
+@media (max-width: 880px) { .detail { grid-template-columns: minmax(0, 1fr); } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <span class="eyebrow">Isolating What Helps · runs on this computer</span>
+    <h1>Try the framework on your own code</h1>
+    <p class="lede">Point it at a C or C++ function on GitHub, or paste one. It runs the study's own pipeline on it: the same comment stripping, the same surrounding-code extraction, the same analysis tools, the same six prompts with their decoys, and the same model settings. A fix commit gives you both versions, so the answers can be scored as a pair.</p>
+    <div class="status" id="status"><span class="pill">Checking what is installed…</span></div>
+    <p class="note"><a href="index.html">← Back to the study's results</a></p>
+  </header>
+
+  <section class="panel input">
+    <div class="tabs" id="tabs">
+      <button type="button" data-mode="commit" aria-pressed="true">GitHub fix commit<small>before vs after: pair scoring</small></button>
+      <button type="button" data-mode="file" aria-pressed="false">GitHub file<small>one version</small></button>
+      <button type="button" data-mode="paste" aria-pressed="false">Paste a function<small>no surrounding file</small></button>
+    </div>
+
+    <div id="linkbox" class="row">
+      <input type="text" id="link" placeholder="https://github.com/owner/repo/commit/<sha>" aria-label="GitHub link" autocomplete="off" spellcheck="false">
+      <button type="button" class="btn" id="loadbtn">Load</button>
+    </div>
+    <div class="examples" id="examples"></div>
+    <textarea id="code" hidden aria-label="C or C++ function" spellcheck="false" placeholder="Paste one C or C++ function here"></textarea>
+
+    <div class="row" id="pickrow" hidden>
+      <label class="f">File<select id="filesel"></select></label>
+      <label class="f">Function<select id="funcsel"></select></label>
+    </div>
+
+    <div class="row">
+      <label class="f">Model<select id="modelsel"></select></label>
+      <div style="display:flex;flex-direction:column;gap:4px;flex:1 1 220px">
+        <span class="note" id="callnote"></span>
+        <button type="button" class="btn primary" id="runbtn" disabled>Run the six conditions</button>
+      </div>
+    </div>
+    <div id="msg"></div>
+  </section>
+
+  <section class="results" id="results" hidden>
+    <div style="display:flex;flex-direction:column;gap:4px">
+      <span class="eyebrow" id="resmeta"></span>
+      <h2>Answers by condition</h2>
+      <p class="note" id="resnote"></p>
+    </div>
+    <div class="panel grid" style="padding:8px" id="grid"></div>
+    <div class="detail" id="detail"></div>
+  </section>
+</div>
+
+<script>
+(function () {
+  const CONDS = ["A", "B", "C", "D", "Bp", "Cs"];
+  const CL = { A: "Code only", B: "+ Context", C: "+ Findings", D: "+ Both", Bp: "Placebo context", Cs: "Shuffled findings" };
+  const CTL = new Set(["Bp", "Cs"]);
+  const TAGNAME = { before: "Before the fix", after: "After the fix", single: "This function" };
+  const EXAMPLES = [
+    { label: "bash · CVE-2019-18276", link: "https://github.com/bminor/bash/commit/951bdaad7a18cc0dc1036bba86b18b90874d39ff", func: "disable_priv_mode" },
+    { label: "uftpd · CVE-2020-20276", link: "https://github.com/troglobit/uftpd/commit/0fb2c031ce0ace07cc19cd2cb2143c4b5a63c9dd", func: "handle_PORT" },
+    { label: "admesh · CVE-2018-25033", link: "https://github.com/admesh/admesh/commit/e84d8353f1347e1f26f0a95770d92ba14e6ede38", func: "stl_update_connects_remove_1" },
+  ];
+  const st = { mode: "commit", loaded: null, want: null, res: null, sel: null, models: {} };
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+  function msg(text, kind) { $("msg").innerHTML = text ? `<div class="msg ${kind || "info"}">${text}</div>` : ""; }
+
+  async function api(path, body) {
+    const r = await fetch(path, body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : {});
+    let d = {};
+    try { d = await r.json(); } catch (e) { /* not json */ }
+    if (!r.ok) throw new Error(d.error || `The app answered ${r.status}.`);
+    return d;
+  }
+
+  /* ---------- status ---------- */
+  async function status() {
+    try {
+      const s = await api("/api/status");
+      st.models = s.models;
+      const pills = Object.entries(s.models).map(([k, m]) => `<span class="pill ${m.ok ? "ok" : "no"}" title="${esc(m.why)}">${m.ok ? "✓" : "✗"} ${esc(m.label.split(" (")[0].split(" via")[0])}${m.ok ? "" : ": " + esc(m.why)}</span>`);
+      Object.entries(s.tools).forEach(([t, ok]) => pills.push(`<span class="pill ${ok ? "ok" : "no"}">${ok ? "✓" : "✗"} ${t}${ok ? "" : " not installed"}</span>`));
+      pills.push(`<span class="pill ${s.tree_sitter ? "ok" : "no"}">${s.tree_sitter ? "✓ Tree-sitter" : "✗ Tree-sitter missing: fewer functions and less context found"}</span>`);
+      $("status").innerHTML = pills.join("");
+      $("modelsel").innerHTML = Object.entries(s.models).map(([k, m]) => `<option value="${k}" ${m.ok ? "" : "disabled"}>${esc(m.label)}${m.ok ? "" : " (unavailable)"}</option>`).join("");
+      const first = Object.entries(s.models).find(([k, m]) => m.ok && k !== "fake") || ["fake"];
+      $("modelsel").value = first[0];
+      updateRun();
+    } catch (e) {
+      $("status").innerHTML = `<span class="pill no">Start the app with: python demo/app.py, then open http://localhost:8000/try.html</span>`;
+    }
+  }
+
+  /* ---------- input ---------- */
+  function setMode(m) {
+    st.mode = m; st.loaded = null;
+    document.querySelectorAll("#tabs button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.mode === m)));
+    $("linkbox").hidden = m === "paste";
+    $("examples").hidden = m !== "commit";
+    $("code").hidden = m !== "paste";
+    $("pickrow").hidden = true;
+    $("link").placeholder = m === "commit" ? "https://github.com/owner/repo/commit/<sha>" : "https://github.com/owner/repo/blob/<branch or commit>/path/file.c#L120";
+    msg("");
+    updateRun();
+  }
+
+  function updateRun() {
+    const two = st.mode === "commit";
+    const m = st.models[$("modelsel").value];
+    const runs = $("modelsel").value === "qwen" ? 3 : 1;
+    const calls = (two ? 12 : 6) * runs;
+    $("callnote").textContent = `${calls} model calls (${two ? "2 versions × 6 conditions" : "6 conditions"}${runs > 1 ? " × 3 runs" : ""}).` +
+      ($("modelsel").value.startsWith("gpt") ? " Roughly $0.01–0.05 of API credit." : "");
+    const ready = st.mode === "paste" ? $("code").value.trim().length > 0 : !!(st.loaded && $("funcsel").value);
+    $("runbtn").disabled = !ready || !m || !m.ok;
+  }
+
+  async function load() {
+    const link = $("link").value.trim();
+    if (!link) { msg("Paste a GitHub link first.", "err"); return; }
+    msg(`<span class="spinner"></span>Fetching from GitHub and finding the functions…`);
+    $("loadbtn").disabled = true;
+    try {
+      const d = await api("/api/load", { link });
+      if (st.mode === "commit" && d.kind !== "commit") throw new Error("That is a file link. Use the “GitHub file” tab, or paste a commit link here.");
+      if (st.mode === "file" && d.kind !== "file") throw new Error("That is a commit link. Use the “GitHub fix commit” tab, or paste a file link here.");
+      st.loaded = d;
+      $("filesel").innerHTML = d.files.map((f, i) => `<option value="${i}">${esc(f.path)} (${f.functions.length} ${d.kind === "commit" ? "changed " : ""}function${f.functions.length === 1 ? "" : "s"})</option>`).join("");
+      let fi = 0;
+      if (st.want) { const k = d.files.findIndex((f) => f.functions.includes(st.want)); if (k >= 0) fi = k; }
+      $("filesel").value = String(fi);
+      fillFuncs();
+      $("pickrow").hidden = false;
+      msg(d.kind === "commit" ? "Pick a function the commit changed. The version before the commit is treated as vulnerable and the version after as fixed." : "Pick a function from the file.");
+    } catch (e) {
+      msg(esc(e.message), "err");
+    } finally {
+      $("loadbtn").disabled = false;
+      updateRun();
+    }
+  }
+
+  function fillFuncs() {
+    const f = st.loaded.files[+$("filesel").value];
+    $("funcsel").innerHTML = f.functions.map((n) => `<option>${esc(n)}</option>`).join("");
+    $("funcsel").value = st.want && f.functions.includes(st.want) ? st.want : (f.preselect || f.functions[0]);
+    updateRun();
+  }
+
+  async function run() {
+    const body = { mode: st.mode, model: $("modelsel").value };
+    if (st.mode === "paste") body.code = $("code").value;
+    else Object.assign(body, { link: $("link").value.trim(), path: st.loaded.files[+$("filesel").value].path, func: $("funcsel").value });
+    const slow = body.model === "qwen" ? "This can take a few minutes on a laptop GPU." : "This usually takes 10–40 seconds.";
+    msg(`<span class="spinner"></span>Extracting context, running the analysers and asking the model… ${slow}`);
+    $("runbtn").disabled = true;
+    try {
+      st.res = await api("/api/run", body);
+      st.res.func = body.func || "pasted function";
+      st.sel = { v: 0, c: "A" };
+      msg("");
+      render();
+      $("results").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    } catch (e) {
+      msg(esc(e.message), "err");
+    } finally {
+      updateRun();
+    }
+  }
+
+  /* ---------- results ---------- */
+  function pairOutcome(c) {
+    const [a, b] = st.res.versions.map((v) => v.answers[c].vuln);
+    return a && !b ? "✓ pair correct" : a && b ? "both vulnerable" : !a && !b ? "both safe" : "reversed";
+  }
+
+  function render() {
+    const R = st.res, two = R.versions.length === 2;
+    $("results").hidden = false;
+    $("resmeta").textContent = `${R.model} · ${R.func} · ${R.calls} calls · ${R.tokens.toLocaleString()} tokens`;
+    const missing = Object.entries(R.tools).filter(([, ok]) => !ok).map(([t]) => t);
+    $("resnote").textContent = (two ? "Before the fix should be judged vulnerable and after the fix safe. " : "With one version there is no right answer to score against; compare how the answer moves between conditions. ") +
+      (missing.length ? `Not installed, so not used: ${missing.join(", ")}. ` : "") + "Click any answer to see exactly what that prompt contained.";
+    const head = `<tr><th></th>${R.versions.map((v) => `<th>${TAGNAME[v.tag]}</th>`).join("")}${two ? "<th>Pair</th>" : ""}</tr>`;
+    const rows = CONDS.map((c) => `<tr class="${CTL.has(c) ? "ctl" : ""}"><td class="c">${c}<small>${CL[c]}</small></td>${R.versions.map((v, vi) => {
+      const a = v.answers[c];
+      const sub = a.error ? "model error" : !a.parse_ok ? "unreadable answer" : a.votes || (a.conf != null ? `confidence ${a.conf}` : "");
+      return `<td><button type="button" class="cell ${a.vuln ? "v" : "s"}" data-v="${vi}" data-c="${c}" aria-pressed="${st.sel.v === vi && st.sel.c === c}"><b>${a.vuln ? "Vulnerable" : "Not vulnerable"}</b><span>${esc(sub)}</span></button></td>`;
+    }).join("")}${two ? `<td><div class="pair ${pairOutcome(c).startsWith("✓") ? "ok" : "other"}">${pairOutcome(c)}</div></td>` : ""}</tr>`).join("");
+    $("grid").innerHTML = `<table>${head}${rows}</table>`;
+    $("grid").querySelectorAll(".cell").forEach((b) => b.addEventListener("click", () => { st.sel = { v: +b.dataset.v, c: b.dataset.c }; render(); }));
+    renderDetail();
+  }
+
+  function renderDetail() {
+    const v = st.res.versions[st.sel.v], c = st.sel.c, a = v.answers[c];
+    const ctxMode = c === "B" || c === "D" ? "real" : c === "Bp" ? "decoy" : null;
+    const fMode = c === "C" || c === "D" ? "real" : c === "Cs" ? "decoy" : null;
+    const warns = fMode === "real" ? v.findings : fMode === "decoy" ? v.shuffled : [];
+    const warnAt = {};
+    warns.forEach((f) => { (warnAt[f.line] = warnAt[f.line] || []).push(`${f.tool}: ${f.message}`); });
+    const pick = new Set(a.lines || []);
+    const rows = v.code.split("\n").map((ln, k) => {
+      const n = k + 1;
+      const w = warnAt[n] ? `<span class="wm${fMode === "decoy" ? " decoy" : ""}" title="${esc(warnAt[n].join("\n"))}">!</span>` : "";
+      return `<tr class="${pick.has(n) ? "pick" : ""}"><td class="ln">${n}</td><td class="gut">${w}</td><td class="src">${esc(ln) || " "}</td></tr>`;
+    }).join("");
+    const ctxText = ctxMode === "real" ? v.context : ctxMode === "decoy" ? v.placebo : "";
+    const ctxNone = { "no-source": "No surrounding file (pasted code).", "function-not-found": "The function could not be located in its file.", empty: "Nothing in the file is used by this function." }[v.context_status] || "No related definitions were found.";
+    const ctx = !ctxMode ? `<p class="muted">Not part of this prompt.</p>`
+      : ctxText ? `<details><summary>${ctxMode === "decoy" ? "Decoy code from the study's other functions, same length" : "Code from the same file"}</summary><pre class="box">${esc(ctxText)}</pre></details>`
+      : `<p class="muted">${esc(ctxMode === "decoy" ? "No real context, so the decoy is empty too (same length as the real one)." : ctxNone)} The prompt says so.</p>`;
+    const fs = !fMode ? `<p class="muted">Not part of this prompt.</p>`
+      : warns.length ? `<ul class="findings">${warns.map((f) => `<li><span class="tool">${esc(f.tool)}</span><span>${esc(f.message)} <span class="muted">line ${f.line}</span></span></li>`).join("")}</ul>`
+      : `<p class="muted">${fMode === "decoy" ? "No real warnings, so there are no decoys either." : "The tools reported nothing for this function, and the prompt says so."}</p>`;
+    $("detail").innerHTML = `
+      <div class="col">
+        <div class="panel"><div class="bh"><span>${TAGNAME[v.tag]} · <code>${esc(st.res.func)}</code></span><span class="badge">condition ${c}</span></div>
+          <div class="code"><table>${rows}</table></div></div>
+        <div class="panel"><div class="bh"><span>Surrounding code</span><span class="badge ${ctxMode || ""}">${ctxMode === "real" ? "real · same file" : ctxMode === "decoy" ? "decoy" : "not included"}</span></div><div class="bb">${ctx}</div></div>
+        <div class="panel"><div class="bh"><span>Analysis tool warnings</span><span class="badge ${fMode || ""}">${fMode === "real" ? "real" : fMode === "decoy" ? "decoy · from other functions" : "not included"}</span></div><div class="bb">${fs}</div></div>
+      </div>
+      <div class="col">
+        <div class="panel answer">
+          <span class="eyebrow">${esc(st.res.model)} · ${c} ${CL[c]}</span>
+          <span class="says">${a.vuln ? "Vulnerable" : "Not vulnerable"}</span>
+          ${a.votes ? `<span class="muted">${esc(a.votes)}</span>` : ""}
+          ${a.why ? `<p class="why">“${esc(a.why)}”</p>` : ""}
+          ${a.vuln && (a.cwe || (a.lines || []).length) ? `<p class="muted">${a.cwe ? `Weakness: ${esc(a.cwe)}. ` : ""}${(a.lines || []).length ? `Pointed at line${a.lines.length > 1 ? "s" : ""} ${a.lines.join(", ")} (highlighted).` : ""}</p>` : ""}
+          ${a.error ? `<p class="msg err">${esc(a.error)}</p>` : ""}
+        </div>
+        <div class="panel"><div class="bh"><span>The exact prompt</span><span class="badge">user message</span></div>
+          <div class="bb"><details><summary>Show the full prompt sent to the model</summary><pre class="box">${esc(v.prompts[c])}</pre></details></div></div>
+      </div>`;
+  }
+
+  /* ---------- wire up ---------- */
+  document.querySelectorAll("#tabs button").forEach((b) => b.addEventListener("click", () => setMode(b.dataset.mode)));
+  $("loadbtn").addEventListener("click", load);
+  $("link").addEventListener("keydown", (e) => { if (e.key === "Enter") load(); });
+  $("filesel").addEventListener("change", fillFuncs);
+  $("funcsel").addEventListener("change", updateRun);
+  $("modelsel").addEventListener("change", updateRun);
+  $("code").addEventListener("input", updateRun);
+  $("runbtn").addEventListener("click", run);
+  $("examples").innerHTML = "Examples from the study: " + EXAMPLES.map((x, i) => `<button type="button" data-i="${i}">${esc(x.label)}</button>`).join("");
+  $("examples").querySelectorAll("button").forEach((b) => b.addEventListener("click", () => {
+    const x = EXAMPLES[+b.dataset.i];
+    $("link").value = x.link; st.want = x.func; load();
+  }));
+  setMode("commit");
+  status();
+})();
+</script>
+</body>
+</html>
