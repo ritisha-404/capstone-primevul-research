@@ -153,15 +153,15 @@ footer { display: flex; flex-direction: column; align-items: center; gap: 16px; 
 </style>
 
 <div class="nfo">
-  <header class="logo" aria-label="vulnctx">
-    <canvas id="logo" width="10" height="10" role="img" aria-label="VULNCTX"></canvas>
+  <header class="logo" aria-label="Isolating What Helps">
+    <canvas id="logo" width="10" height="10" role="img" aria-label="Isolating What Helps"></canvas>
     <span class="tagline">2 0 2 6 &nbsp; &lt;MIT-WPU&gt;</span>
   </header>
 
   <table class="rel">
-    <tr><td colspan="2" class="top">BTech Capstone, MIT-WPU, proudly presents:<br><b>Isolating What Helps</b><br>A Controlled Evaluation Framework for Program Context and Static Analysis Evidence in LLM-Based Vulnerability Detection</td></tr>
+    <tr><td colspan="2" class="top"><b>Isolating What Helps</b><br>A Controlled Evaluation Framework for Program Context and Static Analysis Evidence in LLM-Based Vulnerability Detection</td></tr>
     <tr>
-      <td><div class="kv"><span>Date:</span><span>2026-11-15</span><span>Size:</span><span>250 bug/fix pairs (PrimeVul)</span><span>Answers:</span><span>18,000 recorded</span></div></td>
+      <td><div class="kv"><span>Size:</span><span>250 bug/fix pairs (PrimeVul)</span><span>Answers:</span><span>18,000 recorded</span></div></td>
       <td><div class="kv"><span>Study Type :</span><span>Controlled 2×2</span><span>Models     :</span><span>3 models, 4 runs</span><span>Protection :</span><span>Placebo + shuffled controls</span></div></td>
     </tr>
   </table>
@@ -253,25 +253,13 @@ footer { display: flex; flex-direction: column; align-items: center; gap: 16px; 
   </section>
 
   <section>
-    <h2 class="h">Run It Yourself</h2>
-    <ol class="steps">
-      <li>pip install -r demo/requirements-demo.txt</li>
-      <li>Set OPENAI_API_KEY, or run Ollama with qwen2.5-coder:7b</li>
-      <li>python demo/app.py</li>
-      <li>Open localhost:8000/try.html and paste a GitHub fix commit</li>
-      <li>Read the six answers!</li>
-    </ol>
-    <p class="prose dim">Same pipeline as the study: same context extraction, analysers, six prompts with decoys, and model settings. Cppcheck and Tree-sitter recommended.</p>
-  </section>
-
-  <section>
-    <h2 class="h">Greetings</h2>
-    <p class="prose">To Ding et al. for PrimeVul, to the Cppcheck, Flawfinder, Semgrep and Tree-sitter authors, and to everyone who reviewed this work!</p>
+    <h2 class="h">Acknowledgements</h2>
+    <p class="prose">Thanks to Ding et al. for the PrimeVul dataset, to the authors of Cppcheck, Flawfinder, Semgrep and Tree-sitter, and to everyone who reviewed this work.</p>
   </section>
 
   <footer>
     <div class="tri">
-      <span>vulnctx</span>
+      <span>Isolating What Helps</span>
       <pre aria-hidden="true">    /\
    /  \
   /\  /\
@@ -305,17 +293,18 @@ footer { display: flex; flex-direction: column; align-items: center; gap: 16px; 
 
   /* ---------- pixel logo: rasterise a heavy face, then draw blocks with a dithered drop shadow ---------- */
   async function drawLogo() {
-    const cv = $("logo"), text = "VULNCTX";
+    const cv = $("logo"), lines = ["ISOLATING", "WHAT HELPS"];
     try { await document.fonts.load('40px "Bungee"'); } catch (e) { /* fallback face */ }
     const off = document.createElement("canvas"), ox = off.getContext("2d");
-    const fs = 22;
+    const fs = 18, lh = fs + 4;
     ox.font = `${fs}px ${css("--logo")}`;
-    const tw = Math.ceil(ox.measureText(text).width) + 4;
-    off.width = tw; off.height = fs + 6;
+    const widths = lines.map((t) => Math.ceil(ox.measureText(t).width));
+    const tw = Math.max(...widths) + 4;
+    off.width = tw; off.height = lh * lines.length + 4;
     ox.font = `${fs}px ${css("--logo")}`;
     ox.textBaseline = "top";
     ox.fillStyle = "#000";
-    ox.fillText(text, 2, 2);
+    lines.forEach((t, i) => ox.fillText(t, Math.round((tw - widths[i]) / 2), 2 + i * lh));
     const px = ox.getImageData(0, 0, off.width, off.height).data;
     const W = off.width, H = off.height, on = (x, y) => x >= 0 && y >= 0 && x < W && y < H && px[(y * W + x) * 4 + 3] > 110;
     const avail = Math.min(cv.parentElement.clientWidth, 860);
